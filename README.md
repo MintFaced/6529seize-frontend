@@ -76,13 +76,17 @@ See
 [pnpm and Socket Firewall](ops/docs/developer/pnpm-and-socket-firewall.md) for
 the package command boundary and dependency security checks.
 
-Create a local `.env` file from [.env.sample](.env.sample), then start the app:
+Copy [.env.sample](.env.sample) to `.env`, then start the app:
 
 ```bash
+cp .env.sample .env
 6529 run dev
 ```
 
-The default local app port is `3001`.
+Open <http://localhost:3001>. The sample points at the production API, so
+actions you take while signed in are real. Use `6529 env local` or
+`6529 env staging` to switch the API. NFT lookups also need `ALCHEMY_API_KEY`,
+and Ethereum reads on the server need `ETHEREUM_RPC_URL`.
 
 ## Environment
 
@@ -94,7 +98,6 @@ safe placeholder values.
 Important notes:
 
 - Do not commit real secrets or local `.env` files.
-- Production API examples are documented in `.env.sample`.
 - Sentry Session Replay should remain disabled unless reviewed for PII risk.
 - GitHub link-preview tokens and server-side client secrets are server-side
   only values.
