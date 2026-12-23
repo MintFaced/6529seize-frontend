@@ -42,7 +42,7 @@
       "eslint.config.tight.mjs",
       "eslint.config.diff.mjs",
       "eslint.config.base-diff.mjs",
-      "eslint.config.single.mjs",
+      "knip.test-only.mjs", // second Knip config, run by `deadcode:test-only`
       ".deepsec/deepsec.config.ts",
       "jest.config.js",
       "jest.setup.js",
@@ -163,7 +163,7 @@
       "eslint.config.tight.mjs": ["exports"],
       "eslint.config.diff.mjs": ["exports"],
       "eslint.config.base-diff.mjs": ["exports"],
-      "eslint.config.single.mjs": ["exports"],
+      "knip.test-only.mjs": ["exports"],
       "standalone/standalone-memes-mint/src/app/layout.tsx": ["exports"],
       "standalone/standalone-memes-mint/src/app/page.tsx": ["exports"],
       "standalone/standalone-memes-mint/src/components/NoQuickDirectMessagesGate.tsx": ["exports"],
