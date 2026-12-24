@@ -6,16 +6,15 @@ import "@/i18n/namespaces/nextgen-actions";
 import { formatInteger } from "@/i18n/format";
 import { useEffect, useState } from "react";
 import NextGenContractWriteStatus from "../NextGenContractWriteStatus";
-import { printAdminErrors } from "./NextGenAdmin";
 import { useCoreContractWrite } from "../nextgen_helpers";
 import {
-  Button,
   Col,
   Container,
   Form,
   NextGenAdminHeadingRow,
   Row,
 } from "./NextGenAdminShared";
+import { NextGenAdminSubmit } from "./NextGenAdminSubmit";
 
 interface Props {
   close: () => void;
@@ -156,17 +155,15 @@ export default function NextGenAdminUpdateImagesAttributes(
                 }}
               />
             </Form.Group>
-            {!loading && errors.length > 0 && printAdminErrors(errors)}
-            <Button
-              className={`tw-mb-4 tw-mt-4 tw-rounded-none tw-border-0 tw-px-5 tw-py-1.5 tw-font-bold disabled:tw-cursor-not-allowed disabled:tw-opacity-60`}
-              disabled={submitting || loading}
-              onClick={() => {
+            <NextGenAdminSubmit
+              errors={errors}
+              loading={loading}
+              submitting={submitting}
+              onSubmit={() => {
                 setLoading(true);
                 submit();
               }}
-            >
-              {t(locale, "common.submit")}
-            </Button>
+            />
           </Form>
           <NextGenContractWriteStatus
             isLoading={contractWrite.isLoading}
