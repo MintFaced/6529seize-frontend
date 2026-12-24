@@ -18,7 +18,6 @@ jest.mock("@/utils/error-sanitizer", () => ({
 }));
 
 import * as locales from "@/i18n/locales";
-import { AUTH_SIGNATURE_FAILED_MESSAGE } from "@/services/auth/auth.messages";
 import { createAuthRequestSignIn } from "@/components/auth/authRequestSignIn";
 import { loginWithSessionV2 } from "@/services/auth/session-v2.utils";
 import { logErrorSecurely } from "@/utils/error-sanitizer";
@@ -169,7 +168,8 @@ describe("sign-in challenge checks on the website", () => {
     await expect(signIn(attempt)).resolves.toEqual({ success: false });
     expect(setToast).toHaveBeenCalledWith({
       type: "error",
-      message: AUTH_SIGNATURE_FAILED_MESSAGE,
+      message:
+        "Error requesting authentication. Make sure your wallet is unlocked and connected, then try again. If it still fails, log out of 6529 and log back in.",
     });
     getSignature.mockResolvedValueOnce({
       signature: "",
