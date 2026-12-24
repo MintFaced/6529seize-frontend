@@ -1,42 +1,29 @@
 import type { PreviewPlan } from "@/app/api/open-graph/compound/service";
 import { buildResponse } from "@/app/api/open-graph/utils";
 import { getAlchemyApiKey } from "@/config/alchemyEnv";
-import { publicEnv } from "@/config/env";
-import { normalizeDecentralizedMediaUrl } from "@/lib/media/decentralized-media";
 import { matchesDomainOrSubdomain } from "@/lib/url/domains";
 import type { LinkPreviewResponse } from "@/services/api/link-preview-api";
 import { fetchNftMetadata } from "../opensea/alchemy";
 import {
-  TOKEN_URI_PREFIXED_PLACEHOLDER_PATTERN,
-  getTokenIdParts,
-  hasTokenIdPlaceholder,
-  replaceTokenIdPlaceholders,
-} from "../opensea/tokenUri";
+  ALCHEMY_NETWORK_BY_CHAIN,
+  buildPreviewImageEntry,
+  resolveAlchemyImage,
+  resolveNftDescription,
+  resolveNftTitle,
+  resolveOpenGraphImage,
+  resolveTokenUriFallbackImage,
+} from "../opensea/nftPreview";
 import {
   OPEN_SEA_IMAGE_CANDIDATE_SOURCES,
-  OPEN_SEA_IMAGE_SOURCE_READERS,
   asNonEmptyString,
   createRequestId,
-  getObjectKeys,
-  toObjectRecord,
 } from "../opensea/shared";
-import type { AlchemyNftMetadata, TokenUriMetadata } from "../opensea/shared";
+import type { AlchemyNftMetadata } from "../opensea/shared";
 
 const TRANSIENT_CACHE_TTL_MS = 5 * 60 * 1000;
 const TRANSIENT_HOST = "transient.xyz";
 const TRANSIENT_NFT_PATH_PATTERN =
   /^\/nfts\/([^/]+)\/(0x[a-f0-9]{40})\/([^/?#]+)\/?$/i;
-
-const ALCHEMY_NETWORK_BY_TRANSIENT_CHAIN: Record<string, string> = {
-  arbitrum: "arb-mainnet",
-  base: "base-mainnet",
-  ethereum: "eth-mainnet",
-  linea: "linea-mainnet",
-  matic: "polygon-mainnet",
-  optimism: "opt-mainnet",
-  polygon: "polygon-mainnet",
-  zora: "zora-mainnet",
-};
 
 type FetchHtmlResult = {
   readonly html: string;
@@ -63,11 +50,6 @@ type TransientFallbackReason =
   | "alchemy_json_error"
   | "no_image_candidate"
   | "unexpected_error";
-
-type ResolvedTransientImage = {
-  readonly source: string;
-  readonly url: string;
-};
 
 type TransientMetadataFetchResult =
   | {
@@ -140,245 +122,6 @@ const extractTransientContext = (url: URL): TransientContext | null => {
   };
 };
 
-const normalizeMediaUrl = (value: string): string => {
-  const trimmed = value.trim();
-  return (
-    normalizeDecentralizedMediaUrl(
-      trimmed,
-      publicEnv.MEDIA_RESOLVER_ENDPOINT
-    ) ?? trimmed
-  );
-};
-
-const resolveAlchemyImage = (
-  metadata: AlchemyNftMetadata
-): ResolvedTransientImage | null => {
-  for (const source of OPEN_SEA_IMAGE_CANDIDATE_SOURCES) {
-    const value = OPEN_SEA_IMAGE_SOURCE_READERS[source](metadata);
-    if (!value) {
-      continue;
-    }
-
-    return {
-      source,
-      url: normalizeMediaUrl(value),
-    };
-  }
-
-  return null;
-};
-
-const buildTokenUriCandidates = (
-  metadata: AlchemyNftMetadata,
-  context: TransientContext
-): string[] => {
-  const tokenUri =
-    asNonEmptyString(metadata.tokenUri) ??
-    asNonEmptyString(metadata.raw?.tokenUri);
-  if (!tokenUri) {
-    return [];
-  }
-
-  const normalizedTokenUri = normalizeMediaUrl(tokenUri);
-  const tokenIdParts = getTokenIdParts(context.tokenId);
-
-  if (!hasTokenIdPlaceholder(normalizedTokenUri) || !tokenIdParts) {
-    return [normalizedTokenUri];
-  }
-
-  const usesPrefixedPlaceholder =
-    TOKEN_URI_PREFIXED_PLACEHOLDER_PATTERN.test(normalizedTokenUri);
-  const replacementCandidates = usesPrefixedPlaceholder
-    ? [
-        tokenIdParts.hex64NoPrefix,
-        tokenIdParts.hexNoPrefix,
-        tokenIdParts.decimal,
-      ]
-    : [
-        tokenIdParts.decimal,
-        `0x${tokenIdParts.hex64NoPrefix}`,
-        `0x${tokenIdParts.hexNoPrefix}`,
-        tokenIdParts.hex64NoPrefix,
-        tokenIdParts.hexNoPrefix,
-      ];
-
-  const expandedCandidates: string[] = [];
-  for (const replacement of replacementCandidates) {
-    const expanded = normalizeMediaUrl(
-      replaceTokenIdPlaceholders(normalizedTokenUri, replacement)
-    );
-    if (!expandedCandidates.includes(expanded)) {
-      expandedCandidates.push(expanded);
-    }
-  }
-
-  return expandedCandidates;
-};
-
-const extractTokenUriMetadata = (
-  payload: unknown
-): { metadata: TokenUriMetadata | null; topLevelKeys: string[] } => {
-  const topLevelKeys = getObjectKeys(payload);
-  const record = toObjectRecord(payload);
-  if (!record) {
-    return { metadata: null, topLevelKeys };
-  }
-
-  const nestedNft = toObjectRecord(record["nft"]);
-  if (nestedNft) {
-    return { metadata: nestedNft, topLevelKeys };
-  }
-
-  return { metadata: record, topLevelKeys };
-};
-
-const resolveTokenUriImage = (
-  metadata: TokenUriMetadata
-): ResolvedTransientImage | null => {
-  const sourceAndValue: Array<{ source: string; value: unknown }> = [
-    {
-      source: "tokenUri.image_original_url",
-      value: metadata.image_original_url,
-    },
-    {
-      source: "tokenUri.image",
-      value: metadata.image,
-    },
-    {
-      source: "tokenUri.image_url",
-      value: metadata.image_url,
-    },
-    {
-      source: "tokenUri.imageOriginalUrl",
-      value: metadata.imageOriginalUrl,
-    },
-    {
-      source: "tokenUri.imageUrl",
-      value: metadata.imageUrl,
-    },
-  ];
-
-  for (const { source, value } of sourceAndValue) {
-    const candidate = asNonEmptyString(value);
-    if (!candidate) {
-      continue;
-    }
-
-    return {
-      source,
-      url: normalizeMediaUrl(candidate),
-    };
-  }
-
-  return null;
-};
-
-const tryParseUrl = (value: string): URL | null => {
-  try {
-    return new URL(value);
-  } catch {
-    return null;
-  }
-};
-
-const fetchTokenUriMetadataCandidate = async (
-  candidateUrl: URL,
-  deps: CreateTransientPlanDeps
-): Promise<TokenUriMetadata | null> => {
-  try {
-    const payload = await deps.fetchTokenMetadata(candidateUrl);
-    return extractTokenUriMetadata(payload).metadata;
-  } catch {
-    return null;
-  }
-};
-
-async function resolveTokenUriFallbackImage(
-  metadata: AlchemyNftMetadata,
-  context: TransientContext,
-  deps: CreateTransientPlanDeps
-): Promise<{
-  image: ResolvedTransientImage;
-  metadata: TokenUriMetadata;
-} | null> {
-  const tokenUriCandidates = buildTokenUriCandidates(metadata, context);
-  if (tokenUriCandidates.length === 0) {
-    return null;
-  }
-
-  for (const candidate of tokenUriCandidates) {
-    const candidateUrl = tryParseUrl(candidate);
-    if (!candidateUrl) {
-      continue;
-    }
-
-    const tokenUriMetadata = await fetchTokenUriMetadataCandidate(
-      candidateUrl,
-      deps
-    );
-    if (!tokenUriMetadata) {
-      continue;
-    }
-
-    const resolvedImage = resolveTokenUriImage(tokenUriMetadata);
-    if (!resolvedImage) {
-      continue;
-    }
-
-    return {
-      image: resolvedImage,
-      metadata: tokenUriMetadata,
-    };
-  }
-
-  return null;
-}
-
-const resolveTransientTitle = (
-  metadata: AlchemyNftMetadata,
-  context: TransientContext
-): string => {
-  const tokenName =
-    asNonEmptyString(metadata.raw?.metadata?.name) ??
-    asNonEmptyString(metadata.name) ??
-    asNonEmptyString(metadata.title);
-  const collectionName =
-    asNonEmptyString(metadata.collection?.name) ??
-    asNonEmptyString(metadata.contract?.name);
-
-  if (tokenName) {
-    return tokenName;
-  }
-
-  if (collectionName) {
-    return `${collectionName} #${context.tokenId}`;
-  }
-
-  return `NFT #${context.tokenId}`;
-};
-
-const resolveTransientDescription = (
-  metadata: AlchemyNftMetadata
-): string | undefined =>
-  asNonEmptyString(metadata.metadata?.description) ??
-  asNonEmptyString(metadata.rawMetadata?.description) ??
-  asNonEmptyString(metadata.raw?.metadata?.description) ??
-  asNonEmptyString(metadata.description);
-
-const buildPreviewImageEntry = (
-  image: { url: string; type?: string | undefined } | null
-): { url: string; type?: string | undefined } | null => {
-  if (!image?.url) {
-    return null;
-  }
-
-  if (image.type) {
-    return { url: image.url, type: image.type };
-  }
-
-  return { url: image.url };
-};
-
 const buildTransientPreviewPayload = (
   requestUrl: URL,
   context: TransientContext,
@@ -386,11 +129,9 @@ const buildTransientPreviewPayload = (
   image: { url: string; type?: string | undefined } | null
 ): LinkPreviewResponse => {
   const title = metadata
-    ? resolveTransientTitle(metadata, context)
+    ? resolveNftTitle(metadata, context.tokenId)
     : `NFT #${context.tokenId}`;
-  const description = metadata
-    ? resolveTransientDescription(metadata)
-    : undefined;
+  const description = metadata ? resolveNftDescription(metadata) : undefined;
   const imageEntry = buildPreviewImageEntry(image);
 
   return {
@@ -404,36 +145,6 @@ const buildTransientPreviewPayload = (
     contentType: null,
     image: imageEntry,
     images: imageEntry ? [imageEntry] : [],
-  };
-};
-
-const resolveOpenGraphImage = (
-  preview: LinkPreviewResponse
-): { url: string; type?: string | undefined } | null => {
-  const primaryImage = preview.image;
-  const fallbackImage = preview.images?.[0];
-  const imageUrl =
-    asNonEmptyString(primaryImage?.url) ??
-    asNonEmptyString(primaryImage?.secureUrl) ??
-    asNonEmptyString(fallbackImage?.url) ??
-    asNonEmptyString(fallbackImage?.secureUrl);
-  if (!imageUrl) {
-    return null;
-  }
-
-  const imageType =
-    asNonEmptyString(primaryImage?.type) ??
-    asNonEmptyString(fallbackImage?.type);
-
-  if (imageType) {
-    return {
-      url: normalizeMediaUrl(imageUrl),
-      type: imageType,
-    };
-  }
-
-  return {
-    url: normalizeMediaUrl(imageUrl),
   };
 };
 
@@ -501,7 +212,7 @@ async function fetchTransientNftMetadata(
   context: TransientContext
 ): Promise<TransientMetadataFetchResult> {
   return fetchNftMetadata(
-    ALCHEMY_NETWORK_BY_TRANSIENT_CHAIN[context.chainSegment],
+    ALCHEMY_NETWORK_BY_CHAIN[context.chainSegment],
     context.contractAddress,
     context.tokenId,
     getAlchemyApiKey
@@ -537,14 +248,14 @@ async function buildTransientPreview(
     if (!resolvedImage) {
       const tokenUriFallback = await resolveTokenUriFallbackImage(
         metadata,
-        context,
-        deps
+        context.tokenId,
+        deps.fetchTokenMetadata
       );
       if (tokenUriFallback) {
         return {
           kind: "success",
           preview: buildTransientPreviewPayload(requestUrl, context, metadata, {
-            url: tokenUriFallback.image.url,
+            url: tokenUriFallback.url,
           }),
         };
       }

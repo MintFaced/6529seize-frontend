@@ -1,26 +1,24 @@
 import type { PreviewPlan } from "@/app/api/open-graph/compound/service";
 import { buildResponse } from "@/app/api/open-graph/utils";
 import { getAlchemyApiKey } from "@/config/alchemyEnv";
-import { publicEnv } from "@/config/env";
-import { normalizeDecentralizedMediaUrl } from "@/lib/media/decentralized-media";
 import { matchesDomainOrSubdomain } from "@/lib/url/domains";
 import type { LinkPreviewResponse } from "@/services/api/link-preview-api";
 import {
   OPEN_SEA_IMAGE_CANDIDATE_SOURCES,
-  OPEN_SEA_IMAGE_SOURCE_READERS,
   asNonEmptyString,
   createRequestId,
-  getObjectKeys,
-  toObjectRecord,
   truncateForLog,
 } from "./shared";
 import { fetchNftMetadata } from "./alchemy";
 import {
-  TOKEN_URI_PREFIXED_PLACEHOLDER_PATTERN,
-  getTokenIdParts,
-  hasTokenIdPlaceholder,
-  replaceTokenIdPlaceholders,
-} from "./tokenUri";
+  ALCHEMY_NETWORK_BY_CHAIN,
+  buildPreviewImageEntry,
+  resolveAlchemyImage,
+  resolveNftDescription,
+  resolveNftTitle,
+  resolveOpenGraphImage,
+  resolveTokenUriFallbackImage,
+} from "./nftPreview";
 import type {
   AlchemyNftMetadata,
   CreateOpenSeaPlanDeps,
@@ -28,9 +26,6 @@ import type {
   OpenSeaFallbackReason,
   OpenSeaMetadataFetchResult,
   OpenSeaPreviewBuildResult,
-  OpenSeaTokenUriImageSource,
-  ResolvedOpenSeaImage,
-  TokenUriMetadata,
 } from "./shared";
 
 const OPENSEA_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -39,17 +34,6 @@ const OPENSEA_ITEM_PATH_PATTERN =
   /^\/item\/([^/]+)\/(0x[a-f0-9]{40})\/([^/?#]+)\/?$/i;
 const OPENSEA_ASSET_PATH_PATTERN =
   /^\/assets\/([^/]+)\/(0x[a-f0-9]{40})\/([^/?#]+)\/?$/i;
-
-const ALCHEMY_NETWORK_BY_OPENSEA_CHAIN: Record<string, string> = {
-  arbitrum: "arb-mainnet",
-  base: "base-mainnet",
-  ethereum: "eth-mainnet",
-  linea: "linea-mainnet",
-  matic: "polygon-mainnet",
-  optimism: "opt-mainnet",
-  polygon: "polygon-mainnet",
-  zora: "zora-mainnet",
-};
 
 const logFallback = (
   requestId: string,
@@ -113,16 +97,6 @@ const extractOpenSeaContext = (url: URL): OpenSeaContext | null => {
   };
 };
 
-const normalizeMediaUrl = (value: string): string => {
-  const trimmed = value.trim();
-  return (
-    normalizeDecentralizedMediaUrl(
-      trimmed,
-      publicEnv.MEDIA_RESOLVER_ENDPOINT
-    ) ?? trimmed
-  );
-};
-
 const isBlockedMarketplaceOverlayUrl = (value: string): boolean => {
   try {
     const parsed = new URL(value);
@@ -138,235 +112,6 @@ const isBlockedMarketplaceOverlayUrl = (value: string): boolean => {
   }
 };
 
-const resolveOpenSeaImage = (
-  metadata: AlchemyNftMetadata
-): ResolvedOpenSeaImage | null => {
-  for (const source of OPEN_SEA_IMAGE_CANDIDATE_SOURCES) {
-    const value = OPEN_SEA_IMAGE_SOURCE_READERS[source](metadata);
-    if (!value) {
-      continue;
-    }
-
-    return {
-      source,
-      url: normalizeMediaUrl(value),
-    };
-  }
-
-  return null;
-};
-
-const buildTokenUriCandidates = (
-  metadata: AlchemyNftMetadata,
-  context: OpenSeaContext
-): string[] => {
-  const tokenUri =
-    asNonEmptyString(metadata.tokenUri) ??
-    asNonEmptyString(metadata.raw?.tokenUri);
-  if (!tokenUri) {
-    return [];
-  }
-
-  const normalizedTokenUri = normalizeMediaUrl(tokenUri);
-  const tokenIdParts = getTokenIdParts(context.tokenId);
-
-  if (!hasTokenIdPlaceholder(normalizedTokenUri) || !tokenIdParts) {
-    return [normalizedTokenUri];
-  }
-
-  const usesPrefixedPlaceholder =
-    TOKEN_URI_PREFIXED_PLACEHOLDER_PATTERN.test(normalizedTokenUri);
-  const replacementCandidates = usesPrefixedPlaceholder
-    ? [
-        tokenIdParts.hex64NoPrefix,
-        tokenIdParts.hexNoPrefix,
-        tokenIdParts.decimal,
-      ]
-    : [
-        tokenIdParts.decimal,
-        `0x${tokenIdParts.hex64NoPrefix}`,
-        `0x${tokenIdParts.hexNoPrefix}`,
-        tokenIdParts.hex64NoPrefix,
-        tokenIdParts.hexNoPrefix,
-      ];
-
-  const expandedCandidates: string[] = [];
-  for (const replacement of replacementCandidates) {
-    const expanded = normalizeMediaUrl(
-      replaceTokenIdPlaceholders(normalizedTokenUri, replacement)
-    );
-    if (!expandedCandidates.includes(expanded)) {
-      expandedCandidates.push(expanded);
-    }
-  }
-
-  return expandedCandidates;
-};
-
-const extractTokenUriMetadata = (
-  payload: unknown
-): { metadata: TokenUriMetadata | null; topLevelKeys: string[] } => {
-  const topLevelKeys = getObjectKeys(payload);
-  const record = toObjectRecord(payload);
-  if (!record) {
-    return { metadata: null, topLevelKeys };
-  }
-
-  const nestedNft = toObjectRecord(record["nft"]);
-  if (nestedNft) {
-    return { metadata: nestedNft, topLevelKeys };
-  }
-
-  return { metadata: record, topLevelKeys };
-};
-
-const resolveTokenUriImage = (
-  metadata: TokenUriMetadata
-): ResolvedOpenSeaImage | null => {
-  const sourceAndValue: Array<{
-    source: OpenSeaTokenUriImageSource;
-    value: unknown;
-  }> = [
-    {
-      source: "tokenUri.image_original_url",
-      value: metadata.image_original_url,
-    },
-    {
-      source: "tokenUri.image",
-      value: metadata.image,
-    },
-    {
-      source: "tokenUri.image_url",
-      value: metadata.image_url,
-    },
-    {
-      source: "tokenUri.imageOriginalUrl",
-      value: metadata.imageOriginalUrl,
-    },
-    {
-      source: "tokenUri.imageUrl",
-      value: metadata.imageUrl,
-    },
-  ];
-
-  for (const { source, value } of sourceAndValue) {
-    const candidate = asNonEmptyString(value);
-    if (!candidate) {
-      continue;
-    }
-
-    return {
-      source,
-      url: normalizeMediaUrl(candidate),
-    };
-  }
-
-  return null;
-};
-
-const tryParseUrl = (value: string): URL | null => {
-  try {
-    return new URL(value);
-  } catch {
-    return null;
-  }
-};
-
-const fetchTokenUriMetadataCandidate = async (
-  candidateUrl: URL,
-  deps: CreateOpenSeaPlanDeps
-): Promise<TokenUriMetadata | null> => {
-  try {
-    const payload = await deps.fetchTokenMetadata(candidateUrl);
-    return extractTokenUriMetadata(payload).metadata;
-  } catch {
-    return null;
-  }
-};
-
-async function resolveTokenUriFallbackImage(
-  metadata: AlchemyNftMetadata,
-  context: OpenSeaContext,
-  deps: CreateOpenSeaPlanDeps
-): Promise<{ image: ResolvedOpenSeaImage; metadata: TokenUriMetadata } | null> {
-  const tokenUriCandidates = buildTokenUriCandidates(metadata, context);
-  if (tokenUriCandidates.length === 0) {
-    return null;
-  }
-
-  for (const candidate of tokenUriCandidates) {
-    const candidateUrl = tryParseUrl(candidate);
-    if (!candidateUrl) {
-      continue;
-    }
-
-    const tokenUriMetadata = await fetchTokenUriMetadataCandidate(
-      candidateUrl,
-      deps
-    );
-    if (!tokenUriMetadata) {
-      continue;
-    }
-
-    const resolvedImage = resolveTokenUriImage(tokenUriMetadata);
-    if (!resolvedImage || isBlockedMarketplaceOverlayUrl(resolvedImage.url)) {
-      continue;
-    }
-
-    return {
-      image: resolvedImage,
-      metadata: tokenUriMetadata,
-    };
-  }
-
-  return null;
-}
-
-const resolveOpenSeaTitle = (
-  metadata: AlchemyNftMetadata,
-  context: OpenSeaContext
-): string => {
-  const tokenName =
-    asNonEmptyString(metadata.raw?.metadata?.name) ??
-    asNonEmptyString(metadata.name) ??
-    asNonEmptyString(metadata.title);
-  const collectionName =
-    asNonEmptyString(metadata.collection?.name) ??
-    asNonEmptyString(metadata.contract?.name);
-
-  if (tokenName) {
-    return tokenName;
-  }
-
-  if (collectionName) {
-    return `${collectionName} #${context.tokenId}`;
-  }
-
-  return `NFT #${context.tokenId}`;
-};
-
-const resolveOpenSeaDescription = (
-  metadata: AlchemyNftMetadata
-): string | undefined =>
-  asNonEmptyString(metadata.metadata?.description) ??
-  asNonEmptyString(metadata.rawMetadata?.description) ??
-  asNonEmptyString(metadata.raw?.metadata?.description) ??
-  asNonEmptyString(metadata.description);
-
-const buildPreviewImageEntry = (
-  image: { url: string; type?: string | undefined } | null
-): { url: string; type?: string | undefined } | null => {
-  if (!image?.url) {
-    return null;
-  }
-
-  if (image.type) {
-    return { url: image.url, type: image.type };
-  }
-
-  return { url: image.url };
-};
-
 const buildOpenSeaPreviewPayload = (
   requestUrl: URL,
   context: OpenSeaContext,
@@ -374,11 +119,9 @@ const buildOpenSeaPreviewPayload = (
   image: { url: string; type?: string | undefined } | null
 ): LinkPreviewResponse => {
   const title = metadata
-    ? resolveOpenSeaTitle(metadata, context)
+    ? resolveNftTitle(metadata, context.tokenId)
     : `NFT #${context.tokenId}`;
-  const description = metadata
-    ? resolveOpenSeaDescription(metadata)
-    : undefined;
+  const description = metadata ? resolveNftDescription(metadata) : undefined;
   const imageEntry = buildPreviewImageEntry(image);
 
   return {
@@ -392,36 +135,6 @@ const buildOpenSeaPreviewPayload = (
     contentType: null,
     image: imageEntry,
     images: imageEntry ? [imageEntry] : [],
-  };
-};
-
-const resolveOpenGraphImage = (
-  preview: LinkPreviewResponse
-): { url: string; type?: string | undefined } | null => {
-  const primaryImage = preview.image;
-  const fallbackImage = preview.images?.[0];
-  const imageUrl =
-    asNonEmptyString(primaryImage?.url) ??
-    asNonEmptyString(primaryImage?.secureUrl) ??
-    asNonEmptyString(fallbackImage?.url) ??
-    asNonEmptyString(fallbackImage?.secureUrl);
-  if (!imageUrl) {
-    return null;
-  }
-
-  const imageType =
-    asNonEmptyString(primaryImage?.type) ??
-    asNonEmptyString(fallbackImage?.type);
-
-  if (imageType) {
-    return {
-      url: normalizeMediaUrl(imageUrl),
-      type: imageType,
-    };
-  }
-
-  return {
-    url: normalizeMediaUrl(imageUrl),
   };
 };
 
@@ -484,7 +197,7 @@ async function fetchOpenSeaNftMetadata(
   context: OpenSeaContext
 ): Promise<OpenSeaMetadataFetchResult> {
   return fetchNftMetadata(
-    ALCHEMY_NETWORK_BY_OPENSEA_CHAIN[context.chainSegment],
+    ALCHEMY_NETWORK_BY_CHAIN[context.chainSegment],
     context.contractAddress,
     context.tokenId,
     getAlchemyApiKey
@@ -516,18 +229,19 @@ async function buildOpenSeaPreview(
     }
 
     const metadata = metadataResult.metadata;
-    const resolvedImage = resolveOpenSeaImage(metadata);
+    const resolvedImage = resolveAlchemyImage(metadata);
     if (!resolvedImage) {
       const tokenUriFallback = await resolveTokenUriFallbackImage(
         metadata,
-        context,
-        deps
+        context.tokenId,
+        deps.fetchTokenMetadata,
+        isBlockedMarketplaceOverlayUrl
       );
       if (tokenUriFallback) {
         return {
           kind: "success",
           preview: buildOpenSeaPreviewPayload(requestUrl, context, metadata, {
-            url: tokenUriFallback.image.url,
+            url: tokenUriFallback.url,
           }),
         };
       }
