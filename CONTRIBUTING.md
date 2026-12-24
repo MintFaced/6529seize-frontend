@@ -142,6 +142,12 @@ main config's ignore list. The Debt ratchet workflow runs it on every PR. Inline
 starts with `use`, or restructure the component, instead of suppressing the
 finding.
 
+`6529 run deadcode` runs two Knip checks. `deadcode:knip` reports files, exports
+and dependencies that nothing uses. `deadcode:test-only` reports code that only
+tests use. The code it found when it was added is listed in
+`knip.test-only.known.json`. Remove an entry when you delete that code or give it
+a real caller, and do not add entries for new code.
+
 Changed-file lint and format commands use a Node runner to select files and
 split large lists into bounded chunks before invoking the installed tools.
 Paths with spaces, brackets, and parentheses stay intact, including when pnpm
