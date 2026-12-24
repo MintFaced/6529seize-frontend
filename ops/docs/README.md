@@ -8,6 +8,11 @@ empty states, failures, and recovery steps.
 Route coverage in this index was verified against `app/**/page.tsx` on
 March 19, 2026.
 
+## New To 6529?
+
+Start with [New to 6529](new-to-6529.md). It covers the first steps and explains
+the terms these docs use, such as wave, drop, TDH, REP and NIC.
+
 ## Quick Start
 
 1. Know the user goal: start in **Start by Goal**.
@@ -17,6 +22,9 @@ March 19, 2026.
 
 ## Start by Goal
 
+- Learn what 6529 is and take the first steps: [New to 6529](new-to-6529.md)
+- Join, connect a wallet and set up a profile:
+  [Join 6529 page](navigation/feature-join-6529-journey.md)
 - Open `/` and home sections: [Home](home/README.md)
 - Browse wave and message lists or threads:
   [Waves](waves/README.md),
@@ -41,7 +49,9 @@ March 19, 2026.
 - Flag, hide, or reveal a post; block a profile; understand posting checks or
   suspension; or review reported content: [Content Moderation](content-moderation.md)
 - Follow live NFT activity and socket behavior: [Realtime](realtime/README.md)
-- Check metrics, scores, and TDH/xTDH behavior: [Network](network/README.md)
+- Check metrics, scores, and TDH behavior: [Network](network/README.md)
+- Look up a metric name:
+  [Network Definitions](network/feature-network-definitions.md)
 - Create groups inline and manage scoped network views:
   [Wave Creation Groups Step](waves/create/feature-groups-step.md),
   [Network Group Scope Flow](network/flow-network-group-scope.md)
