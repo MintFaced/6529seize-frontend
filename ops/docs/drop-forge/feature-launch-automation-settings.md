@@ -84,4 +84,4 @@ finality. A retained signed transaction is reconciled, never blindly sent again
 with a new amount or nonce. Unexpected delivery requires operator recovery.
 
 Related: [Drop Forge](README.md), [Launch Claims](feature-launch-claims-list-and-detail.md),
-[backend setup](https://github.com/6529-Collections/6529seize-backend/blob/agent-prxt/drop-forge-auto-launch-requirements/docs/drop-forge-auto-launch-setup.md).
+[backend setup](https://github.com/6529-Collections/6529seize-backend/blob/main/docs/drop-forge-auto-launch-setup.md).

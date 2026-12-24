@@ -18,8 +18,8 @@ network scoring views, delegation tools, and supporting utility routes.
   proxy/delegation views, and profile navigation.
 - **Media and minting**: The Memes, Meme Lab, Rememes, 6529 Gradient,
   NFT-related actions, minting calendar, and media rendering behavior.
-- **Network, TDH, and xTDH**: leaderboards, activity feeds, health views,
-  TDH/xTDH reference pages, levels, stats, and group-scoped network views.
+- **Network and TDH**: leaderboards, activity feeds, health views, TDH (Total
+  Days Held) reference pages, levels, stats, and group-scoped network views.
 - **Delegation and groups**: wallet delegation flows, primary address tooling,
   group creation, filters, membership criteria, and network scope handoffs.
 - **NextGen, Drop Forge, and EMMA**: collection/token routes, mint/admin
@@ -145,13 +145,16 @@ read [ops/docs/developer/pnpm-and-socket-firewall.md](ops/docs/developer/pnpm-an
 - `ops/docs/`: user-facing documentation for routes, flows, feature behavior, and
   troubleshooting.
 - `generated/`: TypeScript models generated from `openapi.yaml`.
-- `helpers/`, `hooks/`, `services/`, `contexts/`, `store/`, `utils/`: shared
-  application support code.
+- `lib/`: feature logic, protocol code and data access that is not UI.
+- `i18n/`: message catalogs and locale helpers.
+- `content/`: static articles, such as the safe collecting guides.
+- `helpers/`, `hooks/`, `services/`, `contexts/`, `utils/`: shared application
+  support code.
 - `scripts/`: repository automation, environment switching, code generation,
   quality checks, and deployment helpers.
 - `standalone/`: standalone export/runtime support, including The Memes mint
   page tooling.
-- `tests/`, `__tests__/`, `e2e/`: automated test suites and test support.
+- `__tests__/`, `tests/`: Jest tests, and Playwright end-to-end tests.
 
 All application routes now live under `app/`. Pages inside `app/` should define
 `generateMetadata` with `getAppMetadata` so metadata is consistent across the
@@ -220,6 +223,12 @@ deployment-sensitive code:
   [ops/docs/developer/ci-wave-deploy-validation-notifications.md](ops/docs/developer/ci-wave-deploy-validation-notifications.md)
 - Standalone Memes mint page notes:
   [standalone/standalone-memes-mint/README.md](standalone/standalone-memes-mint/README.md)
+- Shared Memes calendar maintenance:
+  [shared/memes-calendar/README.md](shared/memes-calendar/README.md)
+- Memes launch operators: [Drop Forge docs](ops/docs/drop-forge/README.md) for
+  the UI flow, and the backend
+  [setup guide](https://github.com/6529-Collections/6529seize-backend/blob/main/docs/drop-forge-auto-launch-setup.md)
+  for the launch handlers, saved phase windows and environment policy
 
 When behavior changes are visible to users, update the relevant docs under
 `ops/docs/` in the same pull request.
@@ -256,17 +265,3 @@ policy, and safe handling of secrets or security-sensitive configuration.
 ## License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
-
-Internal Memes operator setup for the backend's queued distribution and launch
-handlers is maintained in the [backend setup guide](https://github.com/6529-Collections/6529seize-backend/blob/agent-prxt/drop-forge-auto-launch-requirements/docs/drop-forge-auto-launch-setup.md);
-see [Drop Forge operator docs](ops/docs/drop-forge/README.md) for the UI flow.
-Launch also displays RPC/database mint-count evidence and retry eligibility for
-post-mint Research and artist payment. The backend setup guide covers the one-time
-17:15 preview and the indexing prerequisite for 18:00 execution; every new report
-goes only to the dedicated operations wave, leaving existing mint announcements unchanged.
-
-Shared Memes calendar maintenance: [guide](shared/memes-calendar/README.md).
-
-Launch automation uses saved UTC phase windows from its backend launch ledger.
-Environment/contract policy and the reduced operator setup are documented in the
-[backend setup guide](https://github.com/6529-Collections/6529seize-backend/blob/agent-prxt/drop-forge-auto-launch-requirements/docs/drop-forge-auto-launch-setup.md).

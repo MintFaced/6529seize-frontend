@@ -86,7 +86,7 @@ and Research schedules and continuations only while work is outstanding. There
 are no permanent one-minute triggers. Execution roles use backend stage config,
 without feature-specific GitHub environment variables. Deployment order and IAM,
 queue recovery and rollout instructions live in the backend's maintained
-[setup guide](https://github.com/6529-Collections/6529seize-backend/blob/agent-prxt/drop-forge-auto-launch-requirements/docs/drop-forge-auto-launch-setup.md).
+[setup guide](https://github.com/6529-Collections/6529seize-backend/blob/main/docs/drop-forge-auto-launch-setup.md).
 
 These are internal operator procedures. Keep the public help corpus focused on
 Memes, minting phases/windows and user-facing mention behavior, rather than
