@@ -17,9 +17,7 @@ import {
   useParsedCollectionIndex,
 } from "../nextgen_helpers";
 import type { AdditionalData } from "../nextgen_entities";
-import { printAdminErrors } from "./NextGenAdmin";
 import {
-  Button,
   Col,
   Container,
   Form,
@@ -28,6 +26,7 @@ import {
   NextGenAdminTextFormGroup,
   Row,
 } from "./NextGenAdminShared";
+import { NextGenAdminSubmit } from "./NextGenAdminSubmit";
 import { useSeizeConnectContext } from "@/components/auth/SeizeConnectContext";
 
 interface Props {
@@ -131,14 +130,12 @@ export default function NextGenAdminUpdateRandomizer(props: Readonly<Props>) {
               value={randomizerContract}
               setValue={setRandomizerContract}
             />
-            {!loading && errors.length > 0 && printAdminErrors(errors)}
-            <Button
-              className={`tw-mb-4 tw-mt-4 tw-rounded-none tw-border-0 tw-px-5 tw-py-1.5 tw-font-bold disabled:tw-cursor-not-allowed disabled:tw-opacity-60`}
-              disabled={submitting || loading}
-              onClick={() => submit()}
-            >
-              {t(locale, "common.submit")}
-            </Button>
+            <NextGenAdminSubmit
+              errors={errors}
+              loading={loading}
+              submitting={submitting}
+              onSubmit={() => submit()}
+            />
           </Form>
           <NextGenContractWriteStatus
             isLoading={contractWrite.isLoading}

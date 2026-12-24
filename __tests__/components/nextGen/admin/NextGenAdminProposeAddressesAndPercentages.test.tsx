@@ -25,7 +25,7 @@ jest.mock('@/components/nextGen/admin/NextGenAdminShared', () => ({
 }));
 
 jest.mock('@/components/nextGen/NextGenContractWriteStatus', () => () => <div data-testid="status" />);
-jest.mock('@/components/nextGen/admin/NextGenAdmin', () => ({ printAdminErrors: (errs: string[]) => <ul>{errs.map(e => <li key={e}>{e}</li>)}</ul> }));
+jest.mock('@/components/nextGen/admin/NextGenAdminErrors', () => ({ printAdminErrors: (errs: string[]) => <ul>{errs.map(e => <li key={e}>{e}</li>)}</ul> }));
 
 const helpers = require('@/components/nextGen/nextgen_helpers');
 

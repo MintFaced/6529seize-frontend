@@ -28,7 +28,7 @@ jest.mock('@/components/nextGen/admin/NextGenAdminShared', () => ({
 }));
 
 jest.mock('@/components/nextGen/NextGenContractWriteStatus', () => () => <div />);
-jest.mock('@/components/nextGen/admin/NextGenAdmin', () => ({ printAdminErrors: (errs: string[]) => <ul>{errs.map(e=> <li key={e}>{e}</li>)}</ul> }));
+jest.mock('@/components/nextGen/admin/NextGenAdminErrors', () => ({ printAdminErrors: (errs: string[]) => <ul>{errs.map(e=> <li key={e}>{e}</li>)}</ul> }));
 
 describe('NextGenAdminAirdropTokens', () => {
   it('shows validation errors when submitting empty form', async () => {

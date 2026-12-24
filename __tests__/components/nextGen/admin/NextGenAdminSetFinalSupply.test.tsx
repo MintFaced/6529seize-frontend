@@ -49,7 +49,7 @@ jest.mock('@/components/nextGen/admin/NextGenAdminShared', () => ({
   ),
 }));
 
-jest.mock('@/components/nextGen/admin/NextGenAdmin', () => ({
+jest.mock('@/components/nextGen/admin/NextGenAdminErrors', () => ({
   printAdminErrors: (errors: string[]) => (
     <div data-testid="admin-errors">
       {errors.map((error, index) => (

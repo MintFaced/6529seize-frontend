@@ -16,9 +16,7 @@ import {
 } from "../nextgen_helpers";
 import { FunctionSelectors } from "../nextgen_contracts";
 import NextGenContractWriteStatus from "../NextGenContractWriteStatus";
-import { printAdminErrors } from "./NextGenAdmin";
 import {
-  Button,
   Col,
   Container,
   Form,
@@ -26,6 +24,7 @@ import {
   NextGenAdminHeadingRow,
   Row,
 } from "./NextGenAdminShared";
+import { NextGenAdminSubmit } from "./NextGenAdminSubmit";
 import { useSeizeConnectContext } from "@/components/auth/SeizeConnectContext";
 interface Props {
   close: () => void;
@@ -226,17 +225,15 @@ export default function NextGenAdminAirdropTokens(props: Readonly<Props>) {
                 }}
               />
             </Form.Group>
-            {!loading && errors.length > 0 && printAdminErrors(errors)}
-            <Button
-              className={`tw-mb-4 tw-mt-4 tw-rounded-none tw-border-0 tw-px-5 tw-py-1.5 tw-font-bold disabled:tw-cursor-not-allowed disabled:tw-opacity-60`}
-              disabled={submitting || loading}
-              onClick={() => {
+            <NextGenAdminSubmit
+              errors={errors}
+              loading={loading}
+              submitting={submitting}
+              onSubmit={() => {
                 setLoading(true);
                 submit();
               }}
-            >
-              {t(locale, "common.submit")}
-            </Button>
+            />
           </Form>
           <NextGenContractWriteStatus
             isLoading={contractWrite.isLoading}
