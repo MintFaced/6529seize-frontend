@@ -8,11 +8,13 @@ import {
 import Link from "next/link";
 
 import WavesIcon from "@/components/common/icons/WavesIcon";
+import { useChainIdentityActive } from "@/hooks/useIdentityMovePhase";
 import type { SupportedLocale } from "@/i18n/locales";
 
+import { NameClock } from "./NameClock";
 import {
   getTimelineStepDomId,
-  OPTIONAL_TIMELINE_START_ID,
+  LAST_STARTER_STEP_ID,
   TIMELINE_ITEM_SPECS,
   type JoinLinks,
   type Join6529MessageKey,
@@ -89,6 +91,13 @@ export function JourneyTimelineSection({
   readonly timelineProgress: TimelineProgress;
 }) {
   const headerKeys = JOURNEY_HEADER_KEYS[pageState];
+  const chainIdentityActive = useChainIdentityActive();
+  const items = TIMELINE_ITEM_SPECS.filter(
+    (item) => !hideNftPurchasing || !item.requiresNftPurchasing
+  );
+  // The steps after looking around, whichever of them this page shows.
+  const optionalStart =
+    items.findIndex((item) => item.id === LAST_STARTER_STEP_ID) + 1;
 
   return (
     <section
@@ -121,16 +130,15 @@ export function JourneyTimelineSection({
           aria-hidden="true"
           className="tw-absolute tw-bottom-0 tw-left-6 tw-top-6 tw-z-0 tw-w-px tw-bg-gradient-to-b tw-from-white/20 tw-to-white/[0.02] md:tw-left-1/2 md:-tw-translate-x-1/2"
         />
-        {TIMELINE_ITEM_SPECS.filter(
-          (item) => !hideNftPurchasing || !item.requiresNftPurchasing
-        ).map((item, index) => (
+        {items.map((item, index) => (
           <Fragment key={item.id}>
-            {item.id === OPTIONAL_TIMELINE_START_ID && (
+            {index === optionalStart && (
               <TimelineGroupLabel
                 label={m(locale, "join6529.joining.afterStart")}
               />
             )}
             <TimelineRow
+              chainIdentityActive={chainIdentityActive}
               index={index}
               item={item}
               links={links}
@@ -204,6 +212,7 @@ function TimelineGroupLabel({ label }: { readonly label: string }) {
 }
 
 function TimelineRow({
+  chainIdentityActive,
   index,
   item,
   links,
@@ -211,6 +220,7 @@ function TimelineRow({
   showStatusBadge,
   status,
 }: {
+  readonly chainIdentityActive: boolean;
   readonly index: number;
   readonly item: TimelineItemSpec;
   readonly links: JoinLinks;
@@ -220,6 +230,7 @@ function TimelineRow({
 }) {
   const isLeftAligned = index % 2 === 0;
   const isRightAligned = index % 2 === 1;
+  const words = (chainIdentityActive && item.onChain) || item;
   const actionHref =
     item.href === undefined ? undefined : resolveHref(item.href, links);
   const actionLabel =
@@ -250,13 +261,18 @@ function TimelineRow({
           )}
         >
           <h3 className="tw-m-0 tw-flex tw-min-h-6 tw-items-center tw-text-lg tw-font-semibold tw-leading-6 tw-text-iron-50">
-            {m(locale, item.titleKey)}
+            {m(locale, words.titleKey)}
           </h3>
           {showStatusBadge && <StatusBadge locale={locale} status={status} />}
         </div>
         <p className="tw-mt-1.5 tw-text-pretty tw-text-[15px] tw-font-normal tw-leading-6 tw-text-iron-400">
-          {m(locale, item.bodyKey)}
+          {m(locale, words.bodyKey)}
         </p>
+        {words !== item && (
+          <div className={cx("tw-flex", isLeftAligned && "md:tw-justify-end")}>
+            <NameClock locale={locale} />
+          </div>
+        )}
         {actionHref && actionLabel && (
           <Link
             className={cx("tw-mt-3", TERTIARY_ACTION_CLASS)}

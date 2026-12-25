@@ -37,10 +37,10 @@ describe("JoinHeader", () => {
       />
     );
 
-    const highlight = screen.getByText("chat, vote, and collect together.");
+    const highlight = screen.getByText("Five minutes to get in.");
     expect(highlight).toHaveClass("tw-text-iron-50", "md:tw-block");
     expect(highlight.parentElement).toHaveTextContent(
-      "A community that decides what to build next chat, vote, and collect together."
+      "Collect art. Vote on what's next. Five minutes to get in."
     );
     expect(highlight.parentElement).not.toHaveTextContent("<highlight>");
     expect(highlight.parentElement).not.toHaveTextContent("</highlight>");

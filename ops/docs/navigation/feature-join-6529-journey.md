@@ -32,7 +32,7 @@ optional steps:
 
 If either fact is unavailable, that optional step remains pending.
 
-With no wallet connected, `Create profile` also opens `/network/identity`,
+With no wallet connected, the second step's link also opens `/network/identity`,
 which asks for a wallet. In a Wave, the message box of a wallet with no profile
 links there too.
 
@@ -41,12 +41,19 @@ links there too.
 The journey shows five visible steps:
 
 1. Connect a wallet.
-2. Set up your profile.
-3. Join a Wave.
-4. Participate.
-5. Collect.
+2. Create your identity.
+3. Look around.
+4. Hold a Meme.
+5. Claim your name.
 
-The Collect step includes minting active drops, collecting on secondary markets, and
+A name (handle) needs 1,000 TDH from wallets that have been in the identity for
+30 days, and a Wave's message box needs a name. The last step says so and draws
+the wait for 1, 2 and 3 new Memes. The figures are in `app/join/daysToName.ts`:
+update them when the network's rule or the newest cards' TDH rate changes.
+Before identities move to the 6529 Network, the last step is Participate, with
+no chart.
+
+The Hold a Meme step covers minting active drops, collecting on secondary markets, and
 setting up subscription minting for future Meme Cards. Logged-out visitors see
 the marketing timeline without progress chrome and the first step highlighted as
 the next action. Connected or logged-in users see progress state for the same
