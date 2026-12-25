@@ -8,7 +8,13 @@ import {
   VALIDATOR_GUIDE_PAGES,
   VALIDATOR_GUIDE_PATHS,
 } from "@/lib/validator-page/content/guidePages";
-import ValidatorGuideDiagram from "./ValidatorGuideDiagram";
+import {
+  PathFact,
+  ValidatorDayFigure,
+  ValidatorNeeds,
+  ValidatorTiers,
+  ValidatorWeightFigure,
+} from "./ValidatorGuideStart";
 import {
   GuideCaption,
   GuideMarker,
@@ -22,7 +28,7 @@ import { SECTION_HEADING } from "./validatorStyles";
 
 const guideText = (title: string) => <GuideText text={title} />;
 
-// The start page's cards replace the Markdown table under this heading.
+// The start page's path cards go under this heading.
 const PATHS_HEADING = "## Choose your path";
 
 const pageHref = (page: ValidatorGuidePageText) =>
@@ -84,8 +90,8 @@ function PathCard({
       >
         <PathIcon index={index} />
         <div>
-          <p className="tw-m-0 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wide tw-text-iron-400">
-            <GuideMarker kind="path" index={index} />
+          <p className="tw-m-0 tw-text-xs tw-font-semibold tw-uppercase tw-tracking-wide tw-text-primary-300">
+            <GuideText text={path.tag} />
           </p>
           <h3 className="tw-m-0 tw-mt-1 tw-text-lg tw-font-semibold tw-leading-7 tw-text-iron-50">
             <GuideText text={path.title} />
@@ -94,16 +100,9 @@ function PathCard({
             <GuideText text={path.summary} />
           </p>
         </div>
-        <dl className="tw-m-0 tw-grid tw-grid-cols-[minmax(0,auto)_minmax(0,1fr)] tw-gap-x-3 tw-gap-y-1.5 tw-break-words tw-text-sm tw-leading-6">
+        <dl className="tw-m-0 tw-flex tw-flex-col tw-gap-4 tw-break-words">
           {path.facts.map((fact) => (
-            <div key={fact.label} className="tw-contents">
-              <dt className="tw-text-iron-400">
-                <GuideText text={fact.label} />
-              </dt>
-              <dd className="tw-m-0 tw-text-iron-100">
-                <GuideText text={fact.value} />
-              </dd>
-            </div>
+            <PathFact key={fact.label} fact={fact} />
           ))}
         </dl>
         <span className="group-hover:tw-text-primary-200 tw-mt-auto tw-text-sm tw-font-semibold tw-text-primary-300">
@@ -177,10 +176,15 @@ function GuidePages({ current }: { readonly current: string }) {
 function StartPage({ page }: { readonly page: ValidatorGuidePageText }) {
   const at = page.markdown.indexOf(PATHS_HEADING);
   const intro = at >= 0 ? page.markdown.slice(0, at) : page.markdown;
-  const rest =
+  const underPaths =
     at >= 0
       ? page.markdown.slice(at + PATHS_HEADING.length).replace(/^\n+/, "")
       : "";
+  // The text right under the heading goes with the cards; the sections after
+  // it end the page.
+  const next = underPaths.indexOf("\n## ");
+  const pathsNote = next >= 0 ? underPaths.slice(0, next) : underPaths;
+  const rest = next >= 0 ? underPaths.slice(next + 1) : "";
   return (
     <>
       <ValidatorPageHeader
@@ -190,8 +194,9 @@ function StartPage({ page }: { readonly page: ValidatorGuidePageText }) {
         <div className="tw-mt-4 tw-max-w-3xl [&_p]:tw-text-lg [&_p]:tw-leading-8">
           <ValidatorMarkdown markdown={intro} renderProse={renderGuideProse} />
         </div>
-        <ValidatorGuideDiagram />
+        <ValidatorWeightFigure />
       </ValidatorPageHeader>
+      <ValidatorTiers />
       {at >= 0 && (
         <section aria-labelledby="choose-your-path" className="tw-mb-12">
           <h2 id="choose-your-path" className={SECTION_HEADING}>
@@ -208,8 +213,16 @@ function StartPage({ page }: { readonly page: ValidatorGuidePageText }) {
               <PathCard key={path.href} path={path} index={index} />
             ))}
           </ul>
+          <div className="tw-mt-5 tw-max-w-3xl">
+            <ValidatorMarkdown
+              markdown={pathsNote}
+              renderProse={renderGuideProse}
+            />
+          </div>
         </section>
       )}
+      <ValidatorDayFigure />
+      <ValidatorNeeds />
       <article className="tw-max-w-3xl">
         <ValidatorMarkdown
           markdown={rest}
