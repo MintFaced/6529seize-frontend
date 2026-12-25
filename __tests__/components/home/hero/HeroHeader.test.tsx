@@ -19,16 +19,18 @@ describe("HeroHeader", () => {
     const { container } = render(<HeroHeader />);
 
     const heading = screen.getByRole("heading", {
-      name: "A peer-to-peer protocol for network organizations",
+      name: "A human-protected network for information-intensive organizations",
     });
 
     expect(heading).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
-    expect(
-      screen.getByText(
-        "Decentralized, permissionless, and global. Anyone can fund, build, and coordinate network-scaled organizations or public goods."
-      )
-    ).toBeInTheDocument();
+    for (const promise of [
+      "Migrate mission-critical data from cloud to on-chain.",
+      "Access super-intelligence safely.",
+      "Map your geography onto a decentralized footprint with global resiliency.",
+    ]) {
+      expect(screen.getByText(promise)).toBeInTheDocument();
+    }
     expect(heading).toHaveClass("tw-font-semibold");
     expect(heading).not.toHaveClass("tw-font-medium");
   });
@@ -40,9 +42,19 @@ describe("HeroHeader", () => {
     const unbroken = heading.querySelector(".tw-inline-block");
 
     expect(heading).toHaveTextContent(
-      "A peer-to-peer protocol for network organizations"
+      "A human-protected network for information-intensive organizations"
     );
-    expect(unbroken).toHaveTextContent("peer-to-peer");
+    expect(unbroken).toHaveTextContent("human-protected");
+  });
+
+  it("says the network is in testing beside the promises", () => {
+    render(<HeroHeader />);
+
+    expect(
+      screen.getByRole("link", {
+        name: "In testing now. Plan and pilot first.",
+      })
+    ).toHaveAttribute("href", "/validator/guide");
   });
 
   it("renders a quick link to network health", () => {

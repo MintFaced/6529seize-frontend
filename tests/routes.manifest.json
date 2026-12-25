@@ -509,6 +509,18 @@
       "classification": "crawlable",
       "family": "public-content"
     },
+    "/join-6529/cio": {
+      "classification": "crawlable",
+      "family": "public-content"
+    },
+    "/join-6529/crypto": {
+      "classification": "crawlable",
+      "family": "public-content"
+    },
+    "/join-6529/executive": {
+      "classification": "crawlable",
+      "family": "public-content"
+    },
     "/meme-accounting": {
       "classification": "crawlable",
       "family": "collections"

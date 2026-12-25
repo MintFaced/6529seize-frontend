@@ -15,7 +15,7 @@ describe("root page metadata", () => {
     const metadata = generateMetadata();
     const expectedTitle = getAppEnvironment(publicEnv.BASE_ENDPOINT).title;
     const expectedDescription =
-      "A peer-to-peer protocol for network organizations. Decentralized, permissionless, and global. Anyone can fund, build, and coordinate network-scaled organizations or public goods.";
+      "A human-protected network for information-intensive organizations. Migrate mission-critical data from cloud to on-chain, access super-intelligence safely, and map your geography onto a decentralized footprint.";
 
     expect(metadata.title).toBe(expectedTitle);
     expect(metadata.description).toBe(expectedDescription);

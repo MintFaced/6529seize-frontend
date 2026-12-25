@@ -1,5 +1,6 @@
 import { WORLD_TIME_ZONES_MESSAGES } from "@/i18n/namespaces/world-time-zones";
 import { JOIN_6529_MESSAGES } from "@/i18n/namespaces/join-6529";
+import { JOIN_PATHWAYS_MESSAGES } from "@/i18n/namespaces/join-pathways";
 import { CONTROLS_FEEDBACK_MESSAGES } from "@/i18n/namespaces/controls-feedback";
 import { ARTWORK_FEEDBACK_MESSAGES } from "@/i18n/namespaces/artwork-feedback";
 import { DOWNLOAD_FEEDBACK_MESSAGES } from "@/i18n/namespaces/download-feedback";
@@ -117,6 +118,7 @@ export const EN_US_MESSAGES = {
   ...EN_US_ROOT_MESSAGES,
   ...WORLD_TIME_ZONES_MESSAGES,
   ...JOIN_6529_MESSAGES,
+  ...JOIN_PATHWAYS_MESSAGES,
   ...CONTROLS_FEEDBACK_MESSAGES,
   ...ARTWORK_FEEDBACK_MESSAGES,
   ...DOWNLOAD_FEEDBACK_MESSAGES,
