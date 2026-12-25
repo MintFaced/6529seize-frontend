@@ -16,10 +16,20 @@ export type ValidatorGuidePageText = Omit<ValidatorGuidePageSource, "lines"> & {
   readonly markdown: string;
 };
 
+/** A fact on a path's card. */
+export type ValidatorPathFact = {
+  readonly label: string;
+  readonly value: string;
+  /** The figure as a share of the largest path's, from 0 to 1, for a bar. */
+  readonly share?: number;
+};
+
 /** One way to run the validator, as a card on the start page. */
 export type ValidatorGuidePath = {
   readonly title: string;
   readonly href: string;
   readonly summary: string;
-  readonly facts: readonly { readonly label: string; readonly value: string }[];
+  /** Who the path is for, in a few words. */
+  readonly tag: string;
+  readonly facts: readonly ValidatorPathFact[];
 };

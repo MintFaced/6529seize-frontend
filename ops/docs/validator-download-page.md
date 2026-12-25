@@ -12,7 +12,7 @@ and the cloud startup script, which a new server downloads.
 | Route | What it serves | Access |
 | --- | --- | --- |
 | `/validator` | The downloads of the newest release, with SHA-256 | Password |
-| `/validator/guide` | The tester guide | Password |
+| `/validator/guide` | The setup guide. Its start page draws what a validator's weight is, three setups by time (5 minutes, 1 hour, 2 hours), the three paths with their monthly cost and data, one day in UTC, and what you need | Password |
 | `/validator/hardware` | A permanent redirect to the guide's Path B, at What to buy (`/validator/guide/home-box#what-to-buy`). The guide holds the hardware facts | Password |
 | `/validator/known-issues` | Known issues and workarounds | Password |
 | `/validator/releases` | Every release, newest first, with its files' SHA-256; only the newest has download buttons, and an unsafe release none | Password |

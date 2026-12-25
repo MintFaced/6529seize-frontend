@@ -21,61 +21,53 @@ export const VALIDATOR_GUIDE_PAGES: readonly ValidatorGuidePageText[] = [
     .replaceAll("](WAVE)", `](${VALIDATOR_FEEDBACK_WAVE_HREF})`),
 }));
 
+// What the paths cost a month in dollars, and use in GB of data, for the
+// cards' bars. The home data and AWS's prices are from November 2026.
+const HOME_DATA_GB = 190;
+const CLOUD_DATA_GB = 33;
+const HOME_BOX_POWER_USD = 3.3;
+const CLOUD_USD = 31;
+
 export const VALIDATOR_GUIDE_PATHS: readonly ValidatorGuidePath[] = [
   {
     title: "A computer you already have",
     href: "/validator/guide/your-computer",
     summary: "Your PC or Mac, left on",
+    tag: "Start here",
     facts: [
-      { label: "To buy", value: "Nothing" },
-      {
-        label: "A month",
-        value: "The power to leave it on, and about 190 GB of data",
-      },
-      {
-        label: "Setup",
-        value: "A few minutes, then your wallet signs",
-      },
+      { label: "Cost a month", value: "Its power, nothing to buy" },
+      { label: "Data a month", value: "190 GB", share: 1 },
       { label: "You do", value: "Install an app" },
     ],
   },
   {
     title: "An always-on box at home",
     href: "/validator/guide/home-box",
-    summary: "A mini PC, Mac mini or Raspberry Pi that runs only the validator",
+    summary: "A mini PC, Mac mini or Raspberry Pi",
+    tag: "Best for the network",
     facts: [
       {
-        label: "To buy",
-        value: "A small computer, if you don't have a spare one",
+        label: "Cost a month",
+        value: "$1.10-3.30 of power, estimated",
+        share: HOME_BOX_POWER_USD / CLOUD_USD,
       },
-      {
-        label: "A month",
-        value: "About $1.10-3.30 of power (estimate), and about 190 GB of data",
-      },
-      { label: "Setup", value: "Path A's steps, after the box's own setup" },
-      {
-        label: "You do",
-        value: "Install an app, or type commands on a Raspberry Pi",
-      },
+      { label: "Data a month", value: "190 GB", share: 1 },
+      { label: "You do", value: "Set up the box, install an app" },
     ],
   },
   {
     title: "A cloud server",
     href: "/validator/guide/cloud",
-    summary:
-      "A server you rent at Amazon Web Services (AWS), if you can't run a validator at home",
+    summary: "A server you rent from Amazon (AWS)",
+    tag: "Only if home won't work",
     facts: [
-      { label: "To buy", value: "Nothing: you rent the server" },
+      { label: "Cost a month", value: "$31 (November 2026)", share: 1 },
       {
-        label: "A month",
-        value: "About $31 at AWS (November 2026), and about 33 GB of data",
+        label: "Data a month",
+        value: "33 GB",
+        share: CLOUD_DATA_GB / HOME_DATA_GB,
       },
-      {
-        label: "Setup",
-        value:
-          "17 steps, at AWS and in a terminal. The server installs the app in a minute",
-      },
-      { label: "You do", value: "Use AWS's website, then type commands" },
+      { label: "You do", value: "17 steps, some in a terminal" },
     ],
   },
 ];

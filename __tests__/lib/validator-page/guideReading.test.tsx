@@ -10,6 +10,12 @@ import {
   VALIDATOR_GUIDE_PAGES,
   VALIDATOR_GUIDE_PATHS,
 } from "@/lib/validator-page/content/guidePages";
+import {
+  VALIDATOR_DAY,
+  VALIDATOR_NEEDS,
+  VALIDATOR_TIERS,
+  VALIDATOR_WEIGHT,
+} from "@/lib/validator-page/content/guideStart";
 
 jest.mock("@/hooks/useBrowserLocale", () => ({
   useBrowserLocale: () => "fr-FR",
@@ -58,11 +64,58 @@ describe("validator guide reading language", () => {
     for (const path of VALIDATOR_GUIDE_PATHS) {
       expect(copy).toContain(path.title);
       expect(copy).toContain(path.summary);
+      expect(copy).toContain(path.tag);
       for (const fact of path.facts) {
         expect(copy).toContain(fact.label);
         expect(copy).toContain(fact.value);
       }
     }
+  });
+
+  it("covers the start page's figures, and keeps the page short", () => {
+    const copy = new Set<string>(Object.values(source));
+    const { sign, vote, agree, first } = VALIDATOR_DAY;
+    const texts = [
+      ...Object.values(VALIDATOR_WEIGHT),
+      ...VALIDATOR_TIERS.flatMap((tier) => [
+        tier.time,
+        tier.title,
+        ...(tier.adds ? [tier.adds] : []),
+        ...tier.steps,
+        tier.action,
+      ]),
+      ...[sign, vote, agree].flatMap((band) => [band.label, band.time]),
+      first,
+      ...VALIDATOR_NEEDS.flatMap((need) => [need.figure, need.text]),
+      "Pick your time",
+      "One day, by itself",
+      "What you need",
+    ];
+    for (const text of texts) {
+      expect(copy).toContain(text);
+    }
+
+    // The words above the guide's list of pages: about half of what they were.
+    const html = renderPage("").split("<nav aria-labelledby")[0] ?? "";
+    const words = html
+      .replaceAll(/<[^>]+>/g, " ")
+      .split(/\s+/)
+      .filter((word) => /\w/.test(word));
+    expect(words.length).toBeLessThanOrEqual(430);
+  });
+
+  it("draws bars only from figures between nothing and the largest", () => {
+    for (const path of VALIDATOR_GUIDE_PATHS) {
+      for (const { share } of path.facts) {
+        if (share !== undefined) {
+          expect(share).toBeGreaterThan(0);
+          expect(share).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+    const { from, to } = VALIDATOR_DAY.sign;
+    expect(from).toBeLessThan(to);
+    expect(to).toBeLessThanOrEqual(24 * 60);
   });
 
   it("uses the same text for contents and headings without changing anchors", () => {
