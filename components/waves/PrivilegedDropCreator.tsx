@@ -4,6 +4,7 @@ import {
   isProxyRoleAuthSession,
 } from "@/components/auth/auth-session-scope";
 import type { ApiWave } from "@/generated/models/ApiWave";
+import { useChainIdentityActive } from "@/hooks/useIdentityMovePhase";
 import { useWavesWritesPaused } from "@/hooks/useWavesMovePhase";
 import type { ApiDrop } from "@/generated/models/ApiDrop";
 import {
@@ -99,6 +100,17 @@ function getProfileModerationPlaceholder({
  * Open replies let people outside the chat group answer a drop, so the chat
  * composer opens for them only while a reply target is active.
  */
+/** Where a wallet with no profile makes one; undefined offers no setup. */
+function getProfileSetupHref(
+  address: string | undefined,
+  chainIdentityActive: boolean
+): string | undefined {
+  if (!address) return undefined;
+  return chainIdentityActive
+    ? "/network/identity"
+    : `/${address.toLowerCase()}`;
+}
+
 const getChatComposerAccess = (
   chat: ApiWave["chat"],
   activeDrop: ActiveDropState | null
@@ -172,10 +184,11 @@ export default function PrivilegedDropCreator({
       fetchingProfile,
       hasValidWalletAuth,
     }) && !activeProfileProxy;
-  const profileSetupHref =
-    shouldOfferProfileSetup && address
-      ? `/${address.toLowerCase()}`
-      : undefined;
+  const chainIdentityActive = useChainIdentityActive();
+  const profileSetupHref = getProfileSetupHref(
+    shouldOfferProfileSetup ? address : undefined,
+    chainIdentityActive
+  );
 
   const { canChat, canReplyWithoutChat } = getChatComposerAccess(
     wave.chat,

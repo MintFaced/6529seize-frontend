@@ -14,7 +14,9 @@ to choose a lightweight onboarding state.
 
 - No active wallet: the current action connects a wallet.
 - Active wallet without valid auth: the current action requests wallet auth.
-- Authenticated wallet without profile: the current action opens profile setup.
+- Authenticated wallet without profile: the current action opens
+  `/network/identity`, where identities are created since the move to the 6529
+  Network. Before the move it opens the wallet's own page.
 - Profiles with a connected profile are treated as logged in and are directed
   back to public Waves at `/waves` so the complete state keeps the journey
   focused on exploration.
@@ -29,6 +31,10 @@ optional steps:
   Gradients balance.
 
 If either fact is unavailable, that optional step remains pending.
+
+With no wallet connected, `Create profile` also opens `/network/identity`,
+which asks for a wallet. In a Wave, the message box of a wallet with no profile
+links there too.
 
 ## Progress
 

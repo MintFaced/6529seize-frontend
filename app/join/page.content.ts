@@ -70,6 +70,7 @@ interface MemeCardSource {
 }
 
 export const WAVES_HREF = "/waves";
+export const CREATE_IDENTITY_HREF = "/network/identity";
 
 const ABOUT_SUBSCRIPTIONS_HREF = "/about/subscriptions";
 const COLLECTIONS_HREF = "/the-memes";

@@ -51,6 +51,10 @@ jest.mock("@/hooks/useDropPriviledges", () => ({
   useDropPrivileges: jest.fn(),
   ChatRestriction: { SLOW_MODE: "SLOW_MODE" },
 }));
+const mockChainIdentityActive = jest.fn(() => false);
+jest.mock("@/hooks/useIdentityMovePhase", () => ({
+  useChainIdentityActive: () => mockChainIdentityActive(),
+}));
 const mockWritesPaused = jest.fn((_kind?: string) => false);
 jest.mock("@/hooks/useWavesMovePhase", () => ({
   useWavesWritesPaused: (kind?: string) => mockWritesPaused(kind),
@@ -166,6 +170,7 @@ const EligibilityProbe = ({
 
 describe("PrivilegedDropCreator", () => {
   beforeEach(() => {
+    mockChainIdentityActive.mockReturnValue(false);
     mockConnectionState = "connected";
     mockPriv.mockReset();
     mockInvalidateQueries.mockClear();
@@ -539,6 +544,31 @@ describe("PrivilegedDropCreator", () => {
     expect(screen.getByTestId("placeholder")).toHaveAttribute(
       "data-profile-setup-href",
       "/0xabc"
+    );
+  });
+
+  it("links to the 6529 Network once identities are made there", () => {
+    mockChainIdentityActive.mockReturnValue(true);
+    mockUseSeizeConnectContext.mockReturnValue({
+      address: "0xabc",
+      hasValidWalletAuth: true,
+    });
+    mockPriv.mockReturnValue({
+      submissionRestriction: "SUB",
+      chatRestriction: "CHAT",
+    });
+
+    renderPrivilegedDropCreator({ fixedDropMode: DropMode.BOTH });
+
+    expect(mockPriv).toHaveBeenCalledWith(
+      expect.objectContaining({
+        isLoggedIn: false,
+        needsProfile: true,
+      })
+    );
+    expect(screen.getByTestId("placeholder")).toHaveAttribute(
+      "data-profile-setup-href",
+      "/network/identity"
     );
   });
 
