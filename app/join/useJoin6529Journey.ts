@@ -3,10 +3,15 @@ import { useCallback, useState } from "react";
 
 import { useAuth } from "@/components/auth/Auth";
 import { useSeizeConnectContext } from "@/components/auth/SeizeConnectContext";
+import { useChainIdentityActive } from "@/hooks/useIdentityMovePhase";
 import type { SupportedLocale } from "@/i18n/locales";
 
 import { getProfileHref, getProfileRouteIdentity } from "./journeyIdentity";
-import { SUBSCRIPTIONS_INFO_HREF, WAVES_HREF } from "./page.content";
+import {
+  CREATE_IDENTITY_HREF,
+  SUBSCRIPTIONS_INFO_HREF,
+  WAVES_HREF,
+} from "./page.content";
 import type { CurrentPanelAction, JoinPageState } from "./page.types";
 import { m } from "./page.utils";
 import { useJoin6529Facts } from "./useJoin6529Facts";
@@ -26,7 +31,12 @@ export function useJoin6529Journey(
   const [walletActionPending, setWalletActionPending] = useState(false);
   const [authActionPending, setAuthActionPending] = useState(false);
 
-  const profileHref = getProfileHref(connectedProfile, address);
+  const chainIdentityActive = useChainIdentityActive();
+  // New identities are made on the 6529 Network, wallet connected or not.
+  const profileHref =
+    chainIdentityActive && !connectedProfile
+      ? CREATE_IDENTITY_HREF
+      : getProfileHref(connectedProfile, address);
   const profileIdentity = getProfileRouteIdentity(connectedProfile, address);
   const subscriptionProfileIdentity = getProfileRouteIdentity(
     connectedProfile,
