@@ -524,8 +524,8 @@ processed; they do not automatically recover rows stranded by earlier failures.
 
 ## Edge Cases
 
-- Subscription changes and top-ups must be received by 00:00 UTC on the day
-  before a Meme Card mint. Once a card is closed, enabling Automatic mode or
+- Subscription changes and top-ups must be received before 00:00 UTC as a
+  Meme Card's mint day starts. Once a card is closed, enabling Automatic mode or
   making a first top-up applies to later cards; the closed card's saved
   subscription choice is retained. Switching Automatic mode off also leaves
   the closed card unchanged.
