@@ -43,12 +43,9 @@ export function FaqSection({
       id="faq"
     >
       <div className="tw-mx-auto tw-mb-12 tw-max-w-4xl tw-text-center">
-        <h2 className={cx("tw-mb-4", SECTION_HEADING_CLASS)}>
+        <h2 className={cx("tw-mb-0", SECTION_HEADING_CLASS)}>
           {m(locale, "join6529.faq.heading")}
         </h2>
-        <p className="tw-text-[15px] tw-font-normal tw-leading-6 tw-text-iron-400">
-          {m(locale, "join6529.faq.subheading")}
-        </p>
       </div>
       <FaqAccordion items={items} />
     </section>

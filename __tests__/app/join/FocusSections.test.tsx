@@ -20,7 +20,7 @@ it("keeps the Waves explanation and link in the readable foreground", () => {
   );
 
   expect(screen.getByText("Waves")).toBeVisible();
-  expect(screen.getByText(/Waves are open spaces/)).toBeVisible();
+  expect(screen.getByText(/Open spaces to talk/)).toBeVisible();
   expect(screen.getByRole("link", { name: "Explore Waves" })).toHaveAttribute(
     "href",
     "/waves"

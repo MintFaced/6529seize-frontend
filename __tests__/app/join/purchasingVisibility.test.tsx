@@ -68,7 +68,7 @@ it("removes purchasing FAQs and gives the wallet question non-purchasing copy", 
     screen.getByRole("button", { name: "Do I need a wallet or ETH to start?" })
   );
   expect(
-    screen.getByText(/You do not need ETH for these activities/)
+    screen.getByText(/None of that needs ETH/)
   ).toBeInTheDocument();
   expect(container).not.toHaveTextContent(/subscription minting|mint price/i);
 });

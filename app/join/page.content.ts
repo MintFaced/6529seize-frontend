@@ -24,6 +24,11 @@ export interface TimelineItemSpec {
   readonly bodyKey: Join6529MessageKey;
   readonly actionLabelKey?: Join6529MessageKey;
   readonly href?: JoinHref;
+  /** The step's words once identities are on the 6529 Network. */
+  readonly onChain?: {
+    readonly titleKey: Join6529MessageKey;
+    readonly bodyKey: Join6529MessageKey;
+  };
 }
 
 export interface FocusFeatureSpec {
@@ -117,17 +122,21 @@ export const TIMELINE_ITEM_SPECS: readonly TimelineItemSpec[] = [
     href: WAVES_HREF,
   },
   {
-    id: "message",
-    titleKey: "join6529.joining.participate.title",
-    bodyKey: "join6529.joining.participate.body",
-  },
-  {
     id: "collect",
     requiresNftPurchasing: true,
     titleKey: "join6529.joining.collect.title",
     bodyKey: "join6529.joining.collect.body",
     actionLabelKey: "join6529.action.viewCollections",
     href: COLLECTIONS_HREF,
+  },
+  {
+    id: "message",
+    titleKey: "join6529.joining.participate.title",
+    bodyKey: "join6529.joining.participate.body",
+    onChain: {
+      titleKey: "join6529.joining.name.title",
+      bodyKey: "join6529.joining.name.body",
+    },
   },
 ];
 
@@ -148,7 +157,7 @@ export const THINGS_TO_DO_SPECS: readonly ThingsToDoSpec[] = [
   },
 ];
 
-export const OPTIONAL_TIMELINE_START_ID: TimelineStepId = "message";
+export const LAST_STARTER_STEP_ID: TimelineStepId = "waves";
 export const TIMELINE_ORDER: readonly TimelineStepId[] =
   TIMELINE_ITEM_SPECS.map((item) => item.id);
 
