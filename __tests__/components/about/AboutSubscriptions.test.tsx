@@ -22,7 +22,7 @@ describe("AboutSubscriptions", () => {
 
     expect(
       screen.getByText(
-        "The balance pays only for subscription airdrops, used automatically in the phase you are eligible for. It cannot pay for a card you mint yourself on the minting page."
+        "The balance pays only for subscription airdrops, never for a card you mint yourself."
       )
     ).toBeInTheDocument();
   });
@@ -53,23 +53,45 @@ describe("AboutSubscriptions", () => {
     );
   });
 
-  it("shows all original information sections", () => {
+  it("explains subscribing in figures, with delegation details folded", () => {
     const { container } = render(<AboutSubscriptions />);
 
-    expect(
-      screen.getByRole("heading", { name: "Overview" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "How it Works" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Gas Savings" })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Remote Minting" })
-    ).toBeInTheDocument();
-    expect(container.querySelector("details")).toBeInTheDocument();
+    for (const name of [
+      "Top up",
+      "Choose",
+      "Receive",
+      "Every week",
+      "Your gas, next to minting yourself",
+      "Will I get the card?",
+    ]) {
+      expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByText("Guaranteed")).toBeInTheDocument();
+    const details = container.querySelector("details");
+    expect(details).toBeInTheDocument();
+    expect(details).not.toHaveAttribute("open");
     expect(screen.getByText("Delegation")).toBeInTheDocument();
+  });
+
+  it("keeps the refund warning, and says where to send ETH", () => {
+    render(<AboutSubscriptions />);
+
+    expect(screen.getByText("Top-ups are not refundable.")).toBeInTheDocument();
+    expect(
+      screen.getByText("You choose the cards, but 6529 can't send ETH back.", {
+        exact: false,
+      })
+    ).toBeInTheDocument();
+    expect(screen.getByText(/seize\.6529\.eth from any/)).toHaveTextContent(
+      "A card costs 0.06529 ETH."
+    );
+  });
+
+  it("draws the collector's gas: 100%, 20% and 2%", () => {
+    render(<AboutSubscriptions />);
+    for (const share of ["100%", "20%", "2%"]) {
+      expect(screen.getByText(share)).toBeInTheDocument();
+    }
   });
 
   it("states the top-up and opt-out deadlines in UTC without a US zone example", () => {
@@ -77,14 +99,11 @@ describe("AboutSubscriptions", () => {
     // example in another zone is wrong for most of the year.
     const { container } = render(<AboutSubscriptions />);
 
+    // The API closes a card when its mint day starts in UTC
+    // (getSubscriptionCutoffMemeId), and the final list is built a minute later.
     expect(
       screen.getByText(
-        "Top ups must be received by 00:00 UTC the day before the Meme Card mint to be eligible for the mint; otherwise they will roll over to the next mint"
-      )
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "You must turn off minting for that specific drop before 00:00 UTC the day before the mint"
+        "Each card closes at 00:00 UTC, as its mint day starts. Later top-ups count for the next card."
       )
     ).toBeInTheDocument();
     expect(container).not.toHaveTextContent(/\b(EST|EDT)\b/);

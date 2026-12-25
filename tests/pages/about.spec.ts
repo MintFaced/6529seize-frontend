@@ -555,10 +555,10 @@ test.describe("About Pages @smoke @medium @large", () => {
     await expect(
       page.getByRole("heading", {
         level: 2,
-        name: "How it Works",
+        name: "Every week",
       })
     ).toBeVisible();
-    await expect(page.getByText("Fill Balance", { exact: true })).toBeVisible();
+    await expect(page.getByText("Top up", { exact: true })).toBeVisible();
 
     await page
       .getByRole("button", { name: /Open About contents navigation/i })
