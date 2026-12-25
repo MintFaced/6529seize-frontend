@@ -29,11 +29,3 @@ export function shouldShowNextMintInLatestDrop({
 }: ShouldShowNextMintAfterEndParams): boolean {
   return isMintEnded && nextMintExists;
 }
-
-export function shouldShowNextWinnerInComingUp({
-  isMintEnded,
-  nextMintExists,
-}: ShouldShowNextMintAfterEndParams): boolean {
-  if (!nextMintExists) return false;
-  return !isMintEnded;
-}

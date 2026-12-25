@@ -32,7 +32,7 @@ export function generateMetadata(): Metadata {
     },
     { canonicalPath: "/" }
   );
-  const description = t(DEFAULT_LOCALE, "home.meta.description");
+  const description = t(DEFAULT_LOCALE, "home.enterprise.meta");
 
   return {
     ...metadata,

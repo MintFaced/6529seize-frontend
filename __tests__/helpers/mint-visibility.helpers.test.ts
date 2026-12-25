@@ -1,7 +1,4 @@
-import {
-  shouldShowNextMintInLatestDrop,
-  shouldShowNextWinnerInComingUp,
-} from "@/helpers/mint-visibility.helpers";
+import { shouldShowNextMintInLatestDrop } from "@/helpers/mint-visibility.helpers";
 
 describe("mint visibility helpers", () => {
   it("shows latest drop next mint only when the overall mint is complete", () => {
@@ -32,35 +29,5 @@ describe("mint visibility helpers", () => {
         nextMintExists: true,
       })
     ).toBe(true);
-  });
-
-  it("keeps coming-up next mint visible while the overall mint is not complete", () => {
-    expect(
-      shouldShowNextWinnerInComingUp({
-        isMintEnded: false,
-        nextMintExists: false,
-      })
-    ).toBe(false);
-
-    expect(
-      shouldShowNextWinnerInComingUp({
-        isMintEnded: true,
-        nextMintExists: false,
-      })
-    ).toBe(false);
-
-    expect(
-      shouldShowNextWinnerInComingUp({
-        isMintEnded: false,
-        nextMintExists: true,
-      })
-    ).toBe(true);
-
-    expect(
-      shouldShowNextWinnerInComingUp({
-        isMintEnded: true,
-        nextMintExists: true,
-      })
-    ).toBe(false);
   });
 });

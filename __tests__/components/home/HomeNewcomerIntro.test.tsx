@@ -31,7 +31,7 @@ const useSeizeConnectContextMock = jest.mocked(useSeizeConnectContext);
 const useBrowserLocaleMock = jest.mocked(useBrowserLocale);
 
 describe("HomeNewcomerIntro", () => {
-  it("links to onboarding and reflects an open wallet flow", () => {
+  it("links to the three paths and reflects an open wallet flow", () => {
     useBrowserLocaleMock.mockReturnValue("en-US");
     useAuthMock.mockReturnValue({ setToast: jest.fn() } as ReturnType<
       typeof useAuth
@@ -43,10 +43,9 @@ describe("HomeNewcomerIntro", () => {
 
     render(<HomeNewcomerIntro />);
 
-    expect(screen.getByRole("link", { name: "Start here" })).toHaveAttribute(
-      "href",
-      "/join-6529"
-    );
+    expect(
+      screen.getByRole("link", { name: "Choose your path" })
+    ).toHaveAttribute("href", "#paths");
     expect(
       screen.getByRole("button", { name: "Opening wallet" })
     ).toBeDisabled();

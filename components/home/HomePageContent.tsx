@@ -1,30 +1,20 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { isDesktopApp } from "@/helpers/desktop-shell";
 import { watchHomeIndicators } from "./watchHomeIndicators";
-import { ErrorBoundary } from "react-error-boundary";
 import { useNowMintingStatus } from "@/hooks/useNowMintingStatus";
 import { useSeizeConnectContext } from "@/components/auth/SeizeConnectContext";
-import HomeHowToStart from "@/components/home/newcomer/HomeHowToStart";
+import HomeOrigin from "@/components/home/HomeOrigin";
+import HomePathways from "@/components/home/pathways/HomePathways";
 import HomePageTextSection from "@/components/home/HomePageTextSection";
 import HomeNewcomerIntro from "@/components/home/newcomer/HomeNewcomerIntro";
-import { NextMintLeadingSection } from "@/components/home/next-mint-leading/NextMintLeadingSection";
 import { HeroHeader } from "./hero";
 import { LatestDropSection } from "./now-minting";
 import { useHomepageTracking } from "./useHomepageTracking";
 import { MemesMintingRootsProvider } from "@/contexts/MemesMintingRootsContext";
 
 import type { HomeDropSelection } from "./now-minting/homeDropSelection";
-
-const ExploreWavesSection = dynamic(
-  () =>
-    import("./explore-waves/ExploreWavesSection").then(
-      (module) => module.ExploreWavesSection
-    ),
-  { ssr: false }
-);
 
 interface HomePageContentProps {
   readonly initialDrop: HomeDropSelection | null;
@@ -54,6 +44,11 @@ function HomePageSections({ initialDrop }: HomePageContentProps) {
     return undefined;
   }, [rootRef]);
 
+  // Members come back for the mint, so it stays open for them.
+  const latestDrop = (
+    <LatestDropSection initialDrop={initialDrop} mintStatus={mintStatus} />
+  );
+
   return (
     <div
       ref={rootRef}
@@ -62,13 +57,14 @@ function HomePageSections({ initialDrop }: HomePageContentProps) {
       className="tw-overflow-x-hidden tw-border-y-0 tw-border-l-0 tw-border-r tw-border-solid tw-border-iron-800"
     >
       <HeroHeader>{showNewcomerIntro && <HomeNewcomerIntro />}</HeroHeader>
-      <LatestDropSection initialDrop={initialDrop} mintStatus={mintStatus} />
-      {showNewcomerIntro && <HomeHowToStart />}
+      {hasValidWalletAuth && latestDrop}
+      <HomePathways />
       <HomePageTextSection />
-      <NextMintLeadingSection />
-      <ErrorBoundary fallback={null}>
-        <ExploreWavesSection />
-      </ErrorBoundary>
+      {hasValidWalletAuth ? (
+        <div aria-hidden="true" className="tw-h-14 md:tw-h-20" />
+      ) : (
+        <HomeOrigin>{latestDrop}</HomeOrigin>
+      )}
     </div>
   );
 }

@@ -2,15 +2,15 @@
 
 ## Overview
 
-Home docs cover route `/`: newcomer orientation, hero messaging, latest-drop
-and next-drop behavior, coming-up cards, and discovery sections below the fold.
+Home docs cover route `/`: the headline, the three paths, latest-drop
+and next-drop behavior, and where 6529 came from.
 
 Use this area when homepage sections are missing, links route to the wrong
 destination, or mint/wave handoffs from `/` do not match expectations.
 
 ## Features
 
-- [Home Header and Mission Block](feature-home-header-and-mission.md)
+- [Home Header and Paths](feature-home-header-and-mission.md)
 - [Home Latest Drop and Coming Up](feature-home-latest-drop-and-coming-up.md)
 - [Home Waves Discovery](feature-home-discovery-grids.md)
 

@@ -22,7 +22,7 @@ const disconnect = jest.fn();
 function Fixture({
   ready = true,
   signedIn = false,
-  sectionName = "Explore waves",
+  sectionName = "About 6529",
 }: {
   readonly ready?: boolean;
   readonly signedIn?: boolean;
@@ -142,7 +142,7 @@ it("requires one continuous visible second and counts a section once per visit",
   expect(trackAnalyticsEvent).toHaveBeenCalledWith(
     "Homepage section seen",
     expect.objectContaining({
-      section: "Explore waves",
+      section: "About 6529",
       logical_page: "home",
       signed_in: false,
     })
@@ -213,10 +213,10 @@ it("captures labelled clicks despite stopPropagation without copying private tex
   render(<Fixture />);
   fireEvent.click(screen.getByText("Private wave title"));
   expect(trackAnalyticsEvent).toHaveBeenCalledWith("Homepage action clicked", {
-    section: "Explore waves",
+    section: "About 6529",
     action: "Open wave",
     logical_page: "home",
-    layout_version: "1",
+    layout_version: "2",
     signed_in: false,
     is_native: false,
     screen_size: "Large",
@@ -255,16 +255,16 @@ it("counts middle-clicked links but not middle-clicked buttons or context menus"
   expect(trackAnalyticsEvent).toHaveBeenCalledTimes(1);
 });
 
-it("observes the How to start section with the existing consent and dwell rules", () => {
-  const { rerender } = render(<Fixture sectionName="How to start" />);
+it("observes the Paths section with the existing consent and dwell rules", () => {
+  const { rerender } = render(<Fixture sectionName="Paths" />);
   intersect(0.5);
   advance();
   expect(trackAnalyticsEvent).toHaveBeenCalledWith(
     "Homepage section seen",
-    expect.objectContaining({ section: "How to start" })
+    expect.objectContaining({ section: "Paths" })
   );
   consent = false;
-  rerender(<Fixture sectionName="How to start" />);
+  rerender(<Fixture sectionName="Paths" />);
   fireEvent.click(screen.getByText("Private wave title"));
   expect(trackAnalyticsEvent).toHaveBeenCalledTimes(1);
 });

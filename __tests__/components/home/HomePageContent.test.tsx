@@ -6,7 +6,7 @@ import { LatestDropSection } from "@/components/home/now-minting";
 import type { ReactNode } from "react";
 import HomePageContent from "@/components/home/HomePageContent";
 import { useSeizeConnectContext } from "@/components/auth/SeizeConnectContext";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 
 jest.mock("@/helpers/desktop-shell", () => ({
   isDesktopApp: jest.fn(() => false),
@@ -54,22 +54,14 @@ jest.mock("@/components/home/HomePageTextSection", () => ({
   default: () => <div>Home page text</div>,
 }));
 
-jest.mock("@/components/home/next-mint-leading/NextMintLeadingSection", () => ({
-  NextMintLeadingSection: () => <div>Next mint</div>,
-}));
-
-jest.mock("@/components/home/newcomer/HomeHowToStart", () => ({
+jest.mock("@/components/home/pathways/HomePathways", () => ({
   __esModule: true,
-  default: () => <div>How to start</div>,
-}));
-
-const mockExploreWavesSection = jest.fn(() => <div>Explore waves</div>);
-
-jest.mock("@/components/home/explore-waves/ExploreWavesSection", () => ({
-  ExploreWavesSection: () => mockExploreWavesSection(),
+  default: () => <div>Paths</div>,
 }));
 
 const useSeizeConnectContextMock = jest.mocked(useSeizeConnectContext);
+
+const CARD_SUMMARY = "Today's Meme Card";
 
 describe("HomePageContent", () => {
   it.each([
@@ -79,8 +71,8 @@ describe("HomePageContent", () => {
     ["for a logged-out visitor", "disconnected", false, true],
     ["after a connection error", "error", false, true],
   ] as const)(
-    "shows newcomer actions and steps only %s",
-    async (_description, connectionState, hasValidWalletAuth, expected) => {
+    "shows the paths to everyone, and newcomer actions only %s",
+    (_description, connectionState, hasValidWalletAuth, expected) => {
       useSeizeConnectContextMock.mockReturnValue({
         connectionState,
         hasValidWalletAuth,
@@ -89,33 +81,46 @@ describe("HomePageContent", () => {
       render(<HomePageContent initialDrop={null} />);
 
       const intro = screen.queryByText("Newcomer intro");
-      const steps = screen.queryByText("How to start");
-      if (expected) {
-        expect(intro).toBeInTheDocument();
-        expect(steps).toBeInTheDocument();
-      } else {
-        expect(intro).not.toBeInTheDocument();
-        expect(steps).not.toBeInTheDocument();
-      }
-      // Latest drop follows the hero directly for visitors and members alike.
-      expect(screen.getByText("Latest drop").previousElementSibling).toBe(
-        screen.getByText("Hero")
-      );
-      expect(await screen.findByText("Explore waves")).toBeInTheDocument();
-      expect(screen.queryByText("Boosted drops")).not.toBeInTheDocument();
+      if (expected) expect(intro).toBeInTheDocument();
+      else expect(intro).not.toBeInTheDocument();
+      expect(screen.getByText("Paths")).toBeInTheDocument();
       expect(screen.getByText("Latest drop")).toBeInTheDocument();
     }
   );
+
+  it("folds today's card away for a visitor", () => {
+    useSeizeConnectContextMock.mockReturnValue({
+      connectionState: "disconnected",
+      hasValidWalletAuth: false,
+    } as ReturnType<typeof useSeizeConnectContext>);
+    render(<HomePageContent initialDrop={null} />);
+
+    const fold = screen.getByText(CARD_SUMMARY).closest("details");
+    expect(fold).not.toHaveAttribute("open");
+    expect(fold).toContainElement(screen.getByText("Latest drop"));
+  });
+
+  it("keeps today's card open under the hero for a member", () => {
+    useSeizeConnectContextMock.mockReturnValue({
+      connectionState: "connected",
+      hasValidWalletAuth: true,
+    } as ReturnType<typeof useSeizeConnectContext>);
+    render(<HomePageContent initialDrop={null} />);
+
+    expect(screen.getByText("Latest drop").previousElementSibling).toBe(
+      screen.getByText("Hero")
+    );
+    expect(screen.queryByText(CARD_SUMMARY)).not.toBeInTheDocument();
+  });
 });
 
-it("fetches mint status once for Latest Drop without coupling the static hero", async () => {
+it("fetches mint status once for Latest Drop without coupling the static hero", () => {
   jest.clearAllMocks();
   useSeizeConnectContextMock.mockReturnValue({
     connectionState: "disconnected",
     hasValidWalletAuth: false,
   } as ReturnType<typeof useSeizeConnectContext>);
   render(<HomePageContent initialDrop={null} />);
-  await screen.findByText("Explore waves");
   expect(useNowMintingStatus).toHaveBeenCalledTimes(1);
   const status = jest.mocked(useNowMintingStatus).mock.results[0]?.value;
   expect(jest.mocked(HeroHeader).mock.calls[0]?.[0]).not.toHaveProperty(
@@ -123,32 +128,6 @@ it("fetches mint status once for Latest Drop without coupling the static hero", 
   );
   expect(jest.mocked(LatestDropSection).mock.calls[0]?.[0].mintStatus).toBe(
     status
-  );
-});
-
-it("keeps the rest of Home visible if Explore waves throws", async () => {
-  useSeizeConnectContextMock.mockReturnValue({
-    connectionState: "disconnected",
-    hasValidWalletAuth: false,
-  } as ReturnType<typeof useSeizeConnectContext>);
-  const error = new Error("Explore waves failed");
-  const onCaughtError = jest.fn();
-
-  await mockExploreWavesSection.withImplementation(
-    () => {
-      throw error;
-    },
-    async () => {
-      render(<HomePageContent initialDrop={null} />, { onCaughtError });
-
-      await waitFor(() =>
-        expect(onCaughtError).toHaveBeenCalledWith(error, expect.anything())
-      );
-      expect(screen.getByText("Hero")).toBeInTheDocument();
-      expect(screen.getByText("Latest drop")).toBeInTheDocument();
-      expect(screen.getByText("How to start")).toBeInTheDocument();
-      expect(screen.queryByText("Explore waves")).not.toBeInTheDocument();
-    }
   );
 });
 

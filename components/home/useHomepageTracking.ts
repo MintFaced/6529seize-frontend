@@ -24,7 +24,7 @@ export function useHomepageTracking(signedIn: boolean) {
   const seenRef = useRef(new Set<HomepageSection>());
   const properties = () => ({
     logical_page: "home",
-    layout_version: "1",
+    layout_version: "2",
     signed_in: signedIn,
     is_native: Capacitor.isNativePlatform(),
     screen_size: getScreenSize(),
