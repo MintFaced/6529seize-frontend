@@ -1,14 +1,14 @@
 [
  {
-  "name": "pr2-ab-loader",
+  "name": "pr2-tl",
   "ref": "perf/show-server-messages",
   "script": "measure-pr",
-  "args": "ab-loader"
+  "args": "tl"
  },
  {
-  "name": "pr2-ab-once",
+  "name": "pr2-ab-noanim",
   "ref": "perf/show-server-messages",
   "script": "measure-pr",
-  "args": "ab-once"
+  "args": "ab-noanim"
  }
 ]
