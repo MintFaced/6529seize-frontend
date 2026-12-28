@@ -12,6 +12,7 @@ import PublicWavePreview from "@/components/waves/PublicWavePreview";
 import { getOpenPublicWavePreview } from "@/components/waves/publicWavePreviewStore";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
+import "@/i18n/namespaces/wave-thread";
 import { t } from "@/i18n/messages";
 
 interface WavesRouteLoadingProps {

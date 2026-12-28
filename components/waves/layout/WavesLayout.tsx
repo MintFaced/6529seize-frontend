@@ -17,6 +17,7 @@ import WavesMobile from "../WavesMobile";
 import useBodyScrollLock from "@/hooks/useBodyScrollLock";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
 import "@/i18n/namespaces/wave-stream-controls";
+import "@/i18n/namespaces/wave-thread";
 import { t } from "@/i18n/messages";
 import clsx from "clsx";
 import styles from "./WavesLayout.module.css";
