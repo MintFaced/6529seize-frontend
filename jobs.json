@@ -1,128 +1,26 @@
 [
  {
-  "name": "pr1-checks",
-  "ref": "perf/intent-links",
-  "script": "checks",
-  "args": ""
- },
- {
-  "name": "pr1-test-1",
-  "ref": "perf/intent-links",
+  "name": "pr7-test-1",
+  "ref": "perf/memes-first-load",
   "script": "test",
   "args": "1/4"
  },
  {
-  "name": "pr1-test-2",
-  "ref": "perf/intent-links",
+  "name": "pr7-test-2",
+  "ref": "perf/memes-first-load",
   "script": "test",
   "args": "2/4"
  },
  {
-  "name": "pr1-test-3",
-  "ref": "perf/intent-links",
+  "name": "pr7-test-3",
+  "ref": "perf/memes-first-load",
   "script": "test",
   "args": "3/4"
  },
  {
-  "name": "pr1-test-4",
-  "ref": "perf/intent-links",
+  "name": "pr7-test-4",
+  "ref": "perf/memes-first-load",
   "script": "test",
   "args": "4/4"
- },
- {
-  "name": "pr2-checks",
-  "ref": "perf/show-server-messages",
-  "script": "checks",
-  "args": ""
- },
- {
-  "name": "pr2-test-1",
-  "ref": "perf/show-server-messages",
-  "script": "test",
-  "args": "1/4"
- },
- {
-  "name": "pr2-test-2",
-  "ref": "perf/show-server-messages",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "pr2-test-3",
-  "ref": "perf/show-server-messages",
-  "script": "test",
-  "args": "3/4"
- },
- {
-  "name": "pr2-test-4",
-  "ref": "perf/show-server-messages",
-  "script": "test",
-  "args": "4/4"
- },
- {
-  "name": "pr8-checks",
-  "ref": "perf/one-wave-feed-read",
-  "script": "checks",
-  "args": ""
- },
- {
-  "name": "pr8-test-1",
-  "ref": "perf/one-wave-feed-read",
-  "script": "test",
-  "args": "1/4"
- },
- {
-  "name": "pr8-test-2",
-  "ref": "perf/one-wave-feed-read",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "pr8-test-3",
-  "ref": "perf/one-wave-feed-read",
-  "script": "test",
-  "args": "3/4"
- },
- {
-  "name": "pr8-test-4",
-  "ref": "perf/one-wave-feed-read",
-  "script": "test",
-  "args": "4/4"
- },
- {
-  "name": "pr6c-checks",
-  "ref": "perf/i18n-feature-groups",
-  "script": "checks",
-  "args": ""
- },
- {
-  "name": "pr6c-test-2",
-  "ref": "perf/i18n-feature-groups",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "pr3-measure",
-  "ref": "perf/home-newcomer-shell",
-  "script": "measure-pr",
-  "args": "pr3w"
- },
- {
-  "name": "pr2-measure",
-  "ref": "perf/show-server-messages",
-  "script": "measure-pr",
-  "args": "alt"
- },
- {
-  "name": "pr5-measure",
-  "ref": "perf/cheaper-render-hooks",
-  "script": "measure-pr",
-  "args": "alt"
- },
- {
-  "name": "pr8-measure",
-  "ref": "perf/one-wave-feed-read",
-  "script": "measure-pr",
-  "args": "alt"
  }
 ]
