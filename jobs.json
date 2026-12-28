@@ -1,8 +1,8 @@
 [
  {
-  "name": "pr3-measure",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-film",
+  "ref": "perf/show-server-messages",
   "script": "measure-pr",
-  "args": "pr3w"
+  "args": "film2"
  }
 ]

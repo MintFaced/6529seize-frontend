@@ -15,6 +15,7 @@ pr1) both $T/measure.mjs mobile 5 / /museum /the-memes; both $T/measure.mjs desk
 pr2) for w in $MAIN $DIVE; do alt 6 $T/trace.mjs mobile $w; done; for w in $MAIN $DIVE; do alt 5 $T/trace.mjs desktop $w; done
      both $T/measure.mjs mobile 5 $MAIN $DIVE; both $T/measure.mjs desktop 5 $MAIN $DIVE
      both $T/film.mjs mobile $DIVE $OUT/wave 700 1500 3000 4300 5000 6000 7000 9000 ;;
+film2) for d in before:3002 after:3001; do for w in main:$MAIN dive:$DIVE; do echo "film ${d%:*} ${w%%:*}"; BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs mobile ${w#*:} $OUT/wave-${w%%:*}-${d%:*} 700 1500 2000 3000 4300 5000 6000 7000 9000; done; done ;;
 pr3) both $T/measure.mjs mobile 5 /; both $T/measure.mjs desktop 5 /; for d in before:3002 after:3001; do BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs mobile / $OUT/home-${d%:*} 1000 1500 2500 4000 7000; done
      for p in 3002 3001; do echo "port $p html"; curl -s http://localhost:$p/ | grep -oE 'Connect wallet|Start here|How to start' | sort | uniq -c; done ;;
 pr4) page_sizes $MAIN $DIVE; both $T/measure.mjs mobile 5 $MAIN ;;
