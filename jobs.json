@@ -1,2 +1,122 @@
-[ {"name":"pr1-checks","ref":"perf/intent-links","script":"checks","args":""},
-  {"name":"pr1-test-1","ref":"perf/intent-links","script":"test","args":"1/4"},{"name":"pr1-test-2","ref":"perf/intent-links","script":"test","args":"2/4"},{"name":"pr1-test-3","ref":"perf/intent-links","script":"test","args":"3/4"},{"name":"pr1-test-4","ref":"perf/intent-links","script":"test","args":"4/4"} ]
+[
+ {
+  "name": "pr3-checks",
+  "ref": "perf/home-newcomer-shell",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr3-test-1",
+  "ref": "perf/home-newcomer-shell",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr3-test-2",
+  "ref": "perf/home-newcomer-shell",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr3-test-3",
+  "ref": "perf/home-newcomer-shell",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr3-test-4",
+  "ref": "perf/home-newcomer-shell",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr4-checks",
+  "ref": "perf/pinned-reactions",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr4-test-1",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr4-test-2",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr4-test-3",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr4-test-4",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr5-checks",
+  "ref": "perf/cheaper-render-hooks",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr5-test-1",
+  "ref": "perf/cheaper-render-hooks",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr5-test-2",
+  "ref": "perf/cheaper-render-hooks",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr5-test-3",
+  "ref": "perf/cheaper-render-hooks",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr5-test-4",
+  "ref": "perf/cheaper-render-hooks",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr7-checks",
+  "ref": "perf/memes-first-load",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr7-test-1",
+  "ref": "perf/memes-first-load",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr7-test-2",
+  "ref": "perf/memes-first-load",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr7-test-3",
+  "ref": "perf/memes-first-load",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr7-test-4",
+  "ref": "perf/memes-first-load",
+  "script": "test",
+  "args": "4/4"
+ }
+]
