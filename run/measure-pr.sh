@@ -1,4 +1,6 @@
 . "$(dirname "$0")/lib.sh"
+# Home picks the drop on the server with a public on-chain read. Production sets this; without it the drop is never in the HTML.
+case "$JOB_ARGS" in pr3w|all) export ETHEREUM_RPC_URL=https://ethereum-rpc.publicnode.com ;; esac
 build_before || exit 1
 build after || exit 1
 serve before 3002 || exit 1; serve after 3001 || exit 1
