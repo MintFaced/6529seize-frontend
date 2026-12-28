@@ -1,25 +1,115 @@
 [
  {
-  "name": "pr7-test-1",
-  "ref": "perf/memes-first-load",
+  "name": "pr6a-checks",
+  "ref": "perf/i18n-unused-namespaces",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr6a-test-1",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "1/4"
  },
  {
-  "name": "pr7-test-2",
-  "ref": "perf/memes-first-load",
+  "name": "pr6a-test-2",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "2/4"
  },
  {
-  "name": "pr7-test-3",
-  "ref": "perf/memes-first-load",
+  "name": "pr6a-test-3",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "3/4"
  },
  {
-  "name": "pr7-test-4",
-  "ref": "perf/memes-first-load",
+  "name": "pr6a-test-4",
+  "ref": "perf/i18n-unused-namespaces",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr6b-checks",
+  "ref": "perf/i18n-collect-e2ee",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr6b-test-1",
+  "ref": "perf/i18n-collect-e2ee",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr6b-test-2",
+  "ref": "perf/i18n-collect-e2ee",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr6b-test-3",
+  "ref": "perf/i18n-collect-e2ee",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr6b-test-4",
+  "ref": "perf/i18n-collect-e2ee",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr6c-checks",
+  "ref": "perf/i18n-feature-groups",
+  "script": "checks",
+  "args": ""
+ },
+ {
+  "name": "pr6c-test-1",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr6c-test-2",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr6c-test-3",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr6c-test-4",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "4/4"
+ },
+ {
+  "name": "pr4-test-1",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr4-test-2",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr4-test-3",
+  "ref": "perf/pinned-reactions",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr4-test-4",
+  "ref": "perf/pinned-reactions",
   "script": "test",
   "args": "4/4"
  }
