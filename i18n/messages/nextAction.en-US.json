@@ -60,5 +60,21 @@
   "nextAction.markReadFailed": "Couldn't mark it as read. Try again.",
   "nextAction.loading": "Finding your next action…",
   "nextAction.loadError": "Couldn't load your replies. The rest still works.",
-  "nextAction.empty": "Nothing here right now."
+  "nextAction.empty": "Nothing here right now.",
+  "nextAction.firstVisit.label": "GMonster, your guide",
+  "nextAction.firstVisit.credit": "GMonster is The Memes #62, by Marco Mori",
+  "nextAction.firstVisit.welcome": "gm! I'm GMonster. Three quick stops and you'll know your way around: people, art, news.",
+  "nextAction.firstVisit.start": "Show me",
+  "nextAction.firstVisit.skip": "Skip the tour",
+  "nextAction.firstVisit.carryOn": "You're back! Want to carry on from where we stopped?",
+  "nextAction.firstVisit.carryOnButton": "Carry on",
+  "nextAction.firstVisit.people": "Everyone starts here. Say hello, and someone will answer.",
+  "nextAction.firstVisit.peopleNext": "Next: the art",
+  "nextAction.firstVisit.art": "This is all the art offered to the network. Scroll as long as you like. Votes come from holding a Meme card.",
+  "nextAction.firstVisit.artNext": "Next: the news",
+  "nextAction.firstVisit.updates": "What the founders are building, straight from them.",
+  "nextAction.firstVisit.updatesNext": "Finish",
+  "nextAction.firstVisit.progress": "{current} of {total}",
+  "nextAction.firstVisit.end": "That's it! From now on, open Next and start at the top.",
+  "nextAction.firstVisit.endButton": "Got it"
 }

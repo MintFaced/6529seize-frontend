@@ -33,6 +33,21 @@ The order is the same for everyone. What fills it depends on you:
 
 `Everything`, `Reply`, `Vote` and `Post` limit the page to one kind of action.
 
+## First Visit
+
+Someone who has never posted, with nobody waiting on them, meets GMonster at the
+top of `/next`. GMonster is The Memes #62 by Marco Mori, and the credit links to
+the card wherever the character appears.
+
+1. `Show me` starts three stops: maybe's dive bar, the art on Main Stage, and
+   Announcements. `Skip the tour` ends it at any point.
+2. GMonster stays beside the page at each stop and doesn't take focus. It shows
+   only at the current stop. Leave, and `/next` offers `Carry on`.
+3. The last stop returns to `/next`, which says to start there from now on.
+
+The visit is remembered in the browser, so it can show once more on another
+device until that person posts.
+
 ## The Menu of Places
 
 The menu order never changes, so people can learn it:

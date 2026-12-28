@@ -13,6 +13,10 @@ const mockMarkWaveRead = jest.fn();
 jest.mock("@/components/auth/Auth", () => ({
   useAuth: () => ({ setToast: mockSetToast }),
 }));
+jest.mock("@/components/first-visit/FirstVisitCard", () => ({
+  __esModule: true,
+  default: ({ step }: { step: string }) => <p>tour {step}</p>,
+}));
 jest.mock("@/services/api/common-api", () => ({
   commonApiPostWithoutBodyAndResponse: jest.fn(),
 }));
@@ -87,6 +91,7 @@ const next = (actions: NextAction[], overrides = {}) => {
     open: jest.fn(),
     vote: {},
     recentWaves: [],
+    isNewcomer: false,
     isLoading: false,
     hasReplyError: false,
     ...overrides,
@@ -177,5 +182,16 @@ describe("NextView", () => {
     expect(
       screen.getByRole("heading", { name: "post card" })
     ).toBeInTheDocument();
+  });
+
+  it("welcomes newcomers, and nobody else", () => {
+    localStorage.clear();
+    next([post], { isNewcomer: true });
+    const { rerender } = render(<NextView />, { wrapper });
+    expect(screen.getByText("tour new")).toBeInTheDocument();
+
+    next([reply, post]);
+    rerender(<NextView />);
+    expect(screen.queryByText("tour new")).toBeNull();
   });
 });
