@@ -87,8 +87,12 @@ Select `Close` or press Escape to return to the collection.
 - If `year` is present with no `szn`, the API request filters by all loaded
   seasons in that year. For example, Year 4 filters the list to the loaded Year
   4 seasons.
-- On initial load and after control changes, the route rewrites query values to
-  lowercase canonical form and drops unrelated query keys.
+- Opening the page leaves the URL as it is and adds no history entry, so one
+  Back press leaves the page. A year or season that does not exist is removed
+  from the URL in place.
+- Each control change adds one history entry. It writes the query in lowercase
+  canonical form and drops unrelated query keys. Back and Forward move through
+  these views.
 
 ## User Journey
 

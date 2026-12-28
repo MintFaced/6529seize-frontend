@@ -46,7 +46,7 @@ import { t } from "@/i18n/messages";
 import { fetchUrl } from "@/services/6529api";
 import { commonApiFetch } from "@/services/api/common-api";
 import { MEMES_EXTENDED_SORT, MemesSort } from "@/types/enums";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import {
   useCallback,
   useContext,
@@ -183,6 +183,24 @@ function getSortQueryParam(sort: MemesSort, volumeType: VolumeType): string {
   return found === undefined ? sort.toLowerCase() : found[0].toLowerCase();
 }
 
+/** The canonical link for the view that the current URL already describes. */
+function getCurrentBrowseHref(
+  searchParams: SearchParamReader,
+  options: {
+    readonly keepDefaultLocale: boolean;
+    readonly locale: SupportedLocale;
+  }
+): string {
+  const { sort, volumeType } = getInitialSortAndVolume(searchParams);
+  return getTheMemesBrowseHref({
+    ...options,
+    seasonId: getInitialSeasonId(searchParams),
+    sort: getSortQueryParam(sort, volumeType),
+    sortDir: getInitialSortDirection(searchParams).toLowerCase(),
+    yearId: getInitialYearId(searchParams),
+  });
+}
+
 export default function TheMemesComponent({
   initialData,
   locale: linkLocale = DEFAULT_LOCALE,
@@ -192,11 +210,19 @@ export default function TheMemesComponent({
 }> = {}) {
   const locale = usePageLanguage(linkLocale);
   const keepDefaultLocale = useKeepDefaultLocale();
-  const router = useRouter();
   const searchParams = useSearchParams();
 
   const { connectedProfile } = useContext(AuthContext);
   const initialDataRef = useRef(initialData);
+  // True from the moment a person changes a filter until the URL shows it.
+  const hasUserChangeRef = useRef(false);
+  const searchParamsRef = useRef(searchParams);
+
+  // The server seed covers only the first view, so any choice drops it.
+  const markUserChange = () => {
+    initialDataRef.current = undefined;
+    hasUserChangeRef.current = true;
+  };
 
   const [seasonId, setSeasonId] = useState<number | null>(null);
   const [yearId, setYearId] = useState<number | null>(null);
@@ -204,12 +230,12 @@ export default function TheMemesComponent({
   const [seasonsLoaded, setSeasonsLoaded] = useState(false);
 
   const handleSeasonChange = (season: MemeSeason | null) => {
-    initialDataRef.current = undefined;
+    markUserChange();
     setSeasonId(season?.id ?? null);
   };
 
   const handleYearChange = (nextYearId: number | null) => {
-    initialDataRef.current = undefined;
+    markUserChange();
     setYearId(nextYearId);
     setSeasonId(null);
   };
@@ -223,6 +249,7 @@ export default function TheMemesComponent({
   useSetTitle(t(locale, "theMemes.documentTitle"));
 
   useEffect(() => {
+    searchParamsRef.current = searchParams;
     const initialSortDir = getInitialSortDirection(searchParams);
     const { sort: initialSort, volumeType: initialVolume } =
       getInitialSortAndVolume(searchParams);
@@ -363,22 +390,35 @@ export default function TheMemesComponent({
   useEffect(() => {
     if (!filtersReady) return;
 
+    const hrefOptions = { keepDefaultLocale, locale: linkLocale };
     const href = getTheMemesBrowseHref({
-      keepDefaultLocale,
-      locale: linkLocale,
+      ...hrefOptions,
       seasonId: activeSeasonId,
       sort: getSortQueryParam(sort, volumeType),
       sortDir: sortDir.toLowerCase(),
       yearId: activeYearId,
     });
-    router.push(href);
+    const isUserChange = hasUserChangeRef.current;
+    hasUserChangeRef.current = false;
+    // The URL already names this view on a first load, and after Back or
+    // Forward. Writing it again would add a second history entry.
+    if (href === getCurrentBrowseHref(searchParamsRef.current, hrefOptions)) {
+      return;
+    }
+
+    // The list loads in the browser, so the URL changes without a server
+    // request. Next keeps useSearchParams in step with the History API.
+    if (isUserChange) {
+      globalThis.history.pushState(null, "", href);
+    } else {
+      globalThis.history.replaceState(null, "", href);
+    }
   }, [
     activeSeasonId,
     activeYearId,
     filtersReady,
     keepDefaultLocale,
     linkLocale,
-    router,
     sort,
     sortDir,
     volumeType,
@@ -662,7 +702,7 @@ export default function TheMemesComponent({
               <CollectionSortDirection
                 sortDirection={sortDir}
                 setSortDirection={(direction) => {
-                  initialDataRef.current = undefined;
+                  markUserChange();
                   setSortDir(direction);
                 }}
                 sortByLabel={t(locale, "theMemes.sorting.sortBy")}
@@ -684,7 +724,7 @@ export default function TheMemesComponent({
                       sort={v}
                       locale={locale}
                       select={() => {
-                        initialDataRef.current = undefined;
+                        markUserChange();
                         setSort(v);
                       }}
                     />
@@ -694,11 +734,11 @@ export default function TheMemesComponent({
                     isVolumeSort={sort === MemesSort.VOLUME}
                     selectedVolumeSort={volumeType}
                     setVolumeType={(nextVolumeType) => {
-                      initialDataRef.current = undefined;
+                      markUserChange();
                       setVolumeType(nextVolumeType);
                     }}
                     setVolumeSort={() => {
-                      initialDataRef.current = undefined;
+                      markUserChange();
                       setSort(MemesSort.VOLUME);
                     }}
                     locale={locale}
