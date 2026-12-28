@@ -1,121 +1,91 @@
 [
  {
-  "name": "pr3-checks",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-checks",
+  "ref": "perf/show-server-messages",
   "script": "checks",
   "args": ""
  },
  {
-  "name": "pr3-test-1",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-test-1",
+  "ref": "perf/show-server-messages",
   "script": "test",
   "args": "1/4"
  },
  {
-  "name": "pr3-test-2",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-test-2",
+  "ref": "perf/show-server-messages",
   "script": "test",
   "args": "2/4"
  },
  {
-  "name": "pr3-test-3",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-test-3",
+  "ref": "perf/show-server-messages",
   "script": "test",
   "args": "3/4"
  },
  {
-  "name": "pr3-test-4",
-  "ref": "perf/home-newcomer-shell",
+  "name": "pr2-test-4",
+  "ref": "perf/show-server-messages",
   "script": "test",
   "args": "4/4"
  },
  {
-  "name": "pr4-checks",
-  "ref": "perf/pinned-reactions",
+  "name": "pr6a-checks",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "checks",
   "args": ""
  },
  {
-  "name": "pr4-test-1",
-  "ref": "perf/pinned-reactions",
+  "name": "pr6a-test-1",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "1/4"
  },
  {
-  "name": "pr4-test-2",
-  "ref": "perf/pinned-reactions",
+  "name": "pr6a-test-2",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "2/4"
  },
  {
-  "name": "pr4-test-3",
-  "ref": "perf/pinned-reactions",
+  "name": "pr6a-test-3",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "3/4"
  },
  {
-  "name": "pr4-test-4",
-  "ref": "perf/pinned-reactions",
+  "name": "pr6a-test-4",
+  "ref": "perf/i18n-unused-namespaces",
   "script": "test",
   "args": "4/4"
  },
  {
-  "name": "pr5-checks",
-  "ref": "perf/cheaper-render-hooks",
+  "name": "pr6b-checks",
+  "ref": "perf/i18n-collect-e2ee",
   "script": "checks",
   "args": ""
  },
  {
-  "name": "pr5-test-1",
-  "ref": "perf/cheaper-render-hooks",
+  "name": "pr6b-test-1",
+  "ref": "perf/i18n-collect-e2ee",
   "script": "test",
   "args": "1/4"
  },
  {
-  "name": "pr5-test-2",
-  "ref": "perf/cheaper-render-hooks",
+  "name": "pr6b-test-2",
+  "ref": "perf/i18n-collect-e2ee",
   "script": "test",
   "args": "2/4"
  },
  {
-  "name": "pr5-test-3",
-  "ref": "perf/cheaper-render-hooks",
+  "name": "pr6b-test-3",
+  "ref": "perf/i18n-collect-e2ee",
   "script": "test",
   "args": "3/4"
  },
  {
-  "name": "pr5-test-4",
-  "ref": "perf/cheaper-render-hooks",
-  "script": "test",
-  "args": "4/4"
- },
- {
-  "name": "pr7-checks",
-  "ref": "perf/memes-first-load",
-  "script": "checks",
-  "args": ""
- },
- {
-  "name": "pr7-test-1",
-  "ref": "perf/memes-first-load",
-  "script": "test",
-  "args": "1/4"
- },
- {
-  "name": "pr7-test-2",
-  "ref": "perf/memes-first-load",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "pr7-test-3",
-  "ref": "perf/memes-first-load",
-  "script": "test",
-  "args": "3/4"
- },
- {
-  "name": "pr7-test-4",
-  "ref": "perf/memes-first-load",
+  "name": "pr6b-test-4",
+  "ref": "perf/i18n-collect-e2ee",
   "script": "test",
   "args": "4/4"
  }
