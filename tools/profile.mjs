@@ -1,0 +1,9 @@
+// CPU time by function while a wave opens. Needs source maps in the build only for names; reports self time for known hot spots.
+import { BASE, launch, open } from "./lib.mjs"; import { gunzipSync } from "node:zlib";
+const rows = []; for (let i = 0; i < 3; i++) { const browser = await launch(); const { page, cdp } = await open(browser, "mobile");
+await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 }); await cdp.send("Profiler.start");
+await page.goto(BASE + process.argv[2], { waitUntil: "commit" }); await page.waitForTimeout(11000); const { profile } = await cdp.send("Profiler.stop");
+const self = new Map(); const dt = profile.timeDeltas; const byId = new Map(profile.nodes.map((n) => [n.id, n])); profile.samples.forEach((s, k) => { const f = byId.get(s).callFrame; const key = `${f.functionName || "(anon)"} ${f.url.split("/").pop()}:${f.lineNumber}:${f.columnNumber}`; self.set(key, (self.get(key) ?? 0) + dt[k] / 1000); });
+const src = {}; const pick = async (key) => { const [, u, l, c] = key.match(/ (\S*?):(\d+):(\d+)$/) ?? []; if (!u) return ""; src[u] ??= await (await fetch(`${BASE}/_next/static/chunks/${u}`)).text().catch(() => ""); return (src[u].split("\n")[l] ?? "").slice(+c, +c + 90); };
+const native = [...self].filter(([k]) => /DateTimeFormat|NumberFormat|innerWidth|matchMedia|RelativeTimeFormat/.test(k)); rows.push([...self].sort((a, b) => b[1] - a[1]).slice(0, 25)); if (i === 2) { for (const [k, v] of rows[2]) console.log(v.toFixed(0).padStart(6), "ms", k, "|", (await pick(k)).replace(/\s+/g, " ")); let w = 0; const hits = []; for (const [k, v] of self) { const s = await pick(k); if (/innerWidth/.test(s)) hits.push([v, k, s]); } console.log("functions that read innerWidth:"); hits.sort((a, b) => b[0] - a[0]).slice(0, 8).forEach((h) => console.log(h[0].toFixed(0), h[1], h[2])); console.log("native:", native); }
+await browser.close(); }

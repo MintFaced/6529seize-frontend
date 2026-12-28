@@ -1,0 +1,29 @@
+. "$(dirname "$0")/lib.sh"
+build_before || exit 1
+build after || exit 1
+serve before 3002 || exit 1; serve after 3001 || exit 1
+dirs() { for d in before after; do echo "-- $d"; (cd $W/$d && "$@"); done; }
+page_sizes() { for p in 3002 3001; do for u in "$@"; do echo "port $p $u raw $(curl -s http://localhost:$p$u | wc -c) gz $(curl -s --compressed -H 'Accept-Encoding: gzip' -o /dev/null -w '%{size_download}' http://localhost:$p$u)"; done; done; }
+# alternate runs so both sides see the same network weather
+alt() { for i in $(seq $1); do echo "run $i before"; b "${@:2}"; echo "run $i after"; a "${@:2}"; done; }
+{
+case "$JOB_ARGS" in
+pr1) both $T/measure.mjs mobile 5 / /museum /the-memes; both $T/measure.mjs desktop 5 / /museum /the-memes
+     both $T/nav.mjs /museum /waves 5; node $W/lab/tools/links.mjs ;;
+pr2) for w in $MAIN $DIVE; do alt 6 $T/trace.mjs mobile $w; done; for w in $MAIN $DIVE; do alt 5 $T/trace.mjs desktop $w; done
+     both $T/measure.mjs mobile 5 $MAIN $DIVE; both $T/measure.mjs desktop 5 $MAIN $DIVE
+     both $T/film.mjs mobile $DIVE $OUT/wave 700 1500 3000 4300 5000 6000 7000 9000 ;;
+pr3) both $T/measure.mjs mobile 5 /; both $T/measure.mjs desktop 5 /; for d in before:3002 after:3001; do BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs mobile / $OUT/home-${d%:*} 1000 1500 2500 4000 7000; done
+     for p in 3002 3001; do echo "port $p html"; curl -s http://localhost:$p/ | grep -oE 'Connect wallet|Start here|How to start' | sort | uniq -c; done ;;
+pr4) page_sizes $MAIN $DIVE; both $T/measure.mjs mobile 5 $MAIN ;;
+pr5) both $T/measure.mjs mobile 5 $MAIN $DIVE; REPO=$W/before BASE=http://localhost:3002 node $T/profile.mjs $MAIN; REPO=$W/before BASE=http://localhost:3001 node $T/profile.mjs $MAIN ;;
+pr6) dirs ./bin/6529 run perf:budget; both $T/measure.mjs mobile 5 / /museum; both $T/measure.mjs desktop 3 / /museum ;;
+pr7) both $T/back.mjs /the-memes; both $T/back.mjs "/the-memes?sort=age&sort_dir=desc"; export REQ=1; both $T/measure.mjs desktop 3 /the-memes ;;
+pr8) export REQ=1; both $T/measure.mjs mobile 5 $MAIN $DIVE; both $T/measure.mjs desktop 5 $MAIN $DIVE ;;
+all) both $T/measure.mjs mobile 5 / /museum /the-memes $MAIN $DIVE; both $T/measure.mjs desktop 5 / /museum /the-memes $MAIN $DIVE
+     for w in $MAIN $DIVE; do alt 5 $T/trace.mjs mobile $w; done; both $T/back.mjs /the-memes; page_sizes $MAIN; dirs ./bin/6529 run perf:budget
+     node $W/lab/tools/console.mjs ;;
+esac
+[ -f $W/lab/run/extra-$JOB_ARGS.sh ] && . $W/lab/run/extra-$JOB_ARGS.sh
+dirs ./bin/6529 run perf:budget
+} 2>&1 | tee $OUT/result.txt
