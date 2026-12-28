@@ -1,32 +1,14 @@
 [
  {
-  "name": "pr3-checks",
-  "ref": "perf/home-newcomer-shell",
-  "script": "checks",
-  "args": ""
+  "name": "pr2-ab-loader",
+  "ref": "perf/show-server-messages",
+  "script": "measure-pr",
+  "args": "ab-loader"
  },
  {
-  "name": "pr3-test-1",
-  "ref": "perf/home-newcomer-shell",
-  "script": "test",
-  "args": "1/4"
- },
- {
-  "name": "pr3-test-2",
-  "ref": "perf/home-newcomer-shell",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "pr3-test-3",
-  "ref": "perf/home-newcomer-shell",
-  "script": "test",
-  "args": "3/4"
- },
- {
-  "name": "pr3-test-4",
-  "ref": "perf/home-newcomer-shell",
-  "script": "test",
-  "args": "4/4"
+  "name": "pr2-ab-once",
+  "ref": "perf/show-server-messages",
+  "script": "measure-pr",
+  "args": "ab-once"
  }
 ]

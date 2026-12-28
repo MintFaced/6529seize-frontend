@@ -2,6 +2,15 @@
 # Home picks the drop on the server with a public on-chain read. Production sets this; without it the drop is never in the HTML.
 case "$JOB_ARGS" in pr3w|all) export ETHEREUM_RPC_URL=https://ethereum-rpc.publicnode.com ;; esac
 build_before || exit 1
+# Trials that switch off one part of PR 2, to find where its live chat time goes. Never pushed as product code.
+case "$JOB_ARGS" in
+ab-*) sed -i 's/const canKeepPreview =$/const canKeepPreview = false \&\&/' "$W/after/components/waves/WavesRouteLoading.tsx"
+      grep -q 'canKeepPreview = false' "$W/after/components/waves/WavesRouteLoading.tsx" || exit 1 ;;
+esac
+case "$JOB_ARGS" in
+ab-loader) sed -i 's/showWhenSlow={"feed" in publicPreview && !opensAtMessage}/showWhenSlow={false}/' "$W/after/app/waves/page.client.tsx"
+           grep -q 'showWhenSlow={false}' "$W/after/app/waves/page.client.tsx" || exit 1 ;;
+esac
 build after || exit 1
 serve before 3002 || exit 1; serve after 3001 || exit 1
 dirs() { for d in before after; do echo "-- $d"; (cd $W/$d && "$@"); done; }
@@ -29,6 +38,7 @@ pr3w) # Keep both servers' home reads warm, as steady traffic does, so the serve
      for i in 1 2 3 4 5; do for m in mobile desktop; do echo "run $i before"; b $T/measure.mjs $m 1 /; echo "run $i after"; a $T/measure.mjs $m 1 /; done; done
      for d in before:3002 after:3001; do for m in mobile desktop; do echo "film ${d%:*} $m"; BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs $m / $OUT/home-$m-${d%:*} 1000 1500 2500 4000 7000; done; done
      for p in 3002 3001; do echo "port $p has drop: $(curl -s http://localhost:$p/ | grep -c 'data-home-drop')"; done; touch $W/stop ;;
+ab-*) for w in $MAIN $DIVE; do alt 8 $T/trace.mjs mobile $w; done ;;
 alt) # One run of each side in turn: small differences survive slow drift on the runner.
      for w in $MAIN $DIVE; do for i in $(seq 10); do echo "run $i before"; b $T/measure.mjs mobile 1 $w; echo "run $i after"; a $T/measure.mjs mobile 1 $w; done; done
      for w in $MAIN $DIVE; do alt 8 $T/trace.mjs mobile $w; done ;;
