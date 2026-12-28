@@ -40,6 +40,7 @@ pr3w) # Keep both servers' home reads warm, as steady traffic does, so the serve
      for i in 1 2 3 4 5; do for m in mobile desktop; do echo "run $i before"; b $T/measure.mjs $m 1 /; echo "run $i after"; a $T/measure.mjs $m 1 /; done; done
      for d in before:3002 after:3001; do for m in mobile desktop; do echo "film ${d%:*} $m"; BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs $m / $OUT/home-$m-${d%:*} 1000 1500 2500 4000 7000; done; done
      for p in 3002 3001; do echo "port $p has drop: $(curl -s http://localhost:$p/ | grep -c 'data-home-drop')"; done; touch $W/stop ;;
+rawkeys) node $W/lab/tools/rawkeys.mjs ;;
 tl) for w in $MAIN $DIVE; do both $T/timeline.mjs $w 4; done ;;
 ab-*) for w in $MAIN $DIVE; do alt 8 $T/trace.mjs mobile $w; done; a $T/timeline.mjs $MAIN 3 ;;
 alt) # One run of each side in turn: small differences survive slow drift on the runner.

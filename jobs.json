@@ -1,14 +1,8 @@
 [
  {
-  "name": "pr2-tl",
-  "ref": "perf/show-server-messages",
+  "name": "pr6c-measure",
+  "ref": "perf/i18n-feature-groups",
   "script": "measure-pr",
-  "args": "tl"
- },
- {
-  "name": "pr2-ab-noanim",
-  "ref": "perf/show-server-messages",
-  "script": "measure-pr",
-  "args": "ab-noanim"
+  "args": "rawkeys"
  }
 ]
