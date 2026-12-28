@@ -76,5 +76,9 @@
   "nextAction.firstVisit.updatesNext": "Finish",
   "nextAction.firstVisit.progress": "{current} of {total}",
   "nextAction.firstVisit.end": "That's it! From now on, open Next and start at the top.",
-  "nextAction.firstVisit.endButton": "Got it"
+  "nextAction.firstVisit.endButton": "Got it",
+  "nextAction.look.label": "Look",
+  "nextAction.look.dark": "Dark",
+  "nextAction.look.light": "Light",
+  "nextAction.look.paper": "Paper"
 }

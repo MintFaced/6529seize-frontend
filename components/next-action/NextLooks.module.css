@@ -1,0 +1,190 @@
+/*
+ * Light and paper for the Next page only. The site has one dark palette, so
+ * these swap its iron, black and white utilities inside this page. A site-wide
+ * version belongs in the palette itself.
+ */
+.looks[data-look="light"],
+.looks[data-look="paper"] {
+  --look-page: #f1f3f6;
+  --look-sheet: #ffffff;
+  --look-raised: #e9ecf1;
+  --look-line: #d6dae2;
+  --look-line-strong: #8a909e;
+  --look-ink: #15171c;
+  --look-soft: #474b57;
+  --look-faint: #616573;
+  --look-link: #2b55cc;
+  --look-error: #b3261e;
+  --look-green: #17663a;
+
+  background-color: var(--look-page);
+  color: var(--look-ink);
+  color-scheme: light;
+
+  /* The shell stops short of the right edge on wide screens; the look doesn't. */
+  box-shadow: 0 0 0 100vmax var(--look-page);
+  clip-path: inset(0 -100vmax 0 0);
+}
+
+/* Ink on paper: warm stock, square corners, a book face, no pure black. */
+@media (min-width: 1024px) {
+  .looks[data-look="paper"] {
+    --look-page: #e6e0d2;
+    --look-sheet: #f7f2e7;
+    --look-raised: #d8ceb8;
+    --look-line: #cdc3ae;
+    --look-line-strong: #82765f;
+    --look-ink: #211e1a;
+    --look-soft: #4a443a;
+    --look-faint: #595144;
+    --look-link: #1f3c78;
+    --look-error: #8f2a1c;
+
+    font-family:
+      "Iowan Old Style", "Palatino Linotype", Palatino, Charter, Georgia, serif;
+    font-size: 1.0625rem;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        rgb(92 74 44 / 0.045) 0 1px,
+        transparent 1px 3px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgb(92 74 44 / 0.05) 0 1px,
+        transparent 1px 88px
+      );
+  }
+
+  .looks[data-look="paper"] :is(article, button, a, input, [role="textbox"]) {
+    border-radius: 3px;
+    font-family: inherit;
+  }
+}
+
+/* Surfaces */
+.looks:not([data-look="dark"])
+  :is(
+    :global(.tw-bg-iron-950),
+    :global(.tw-bg-black),
+    [class*=" tw-bg-iron-950/"]
+  ) {
+  background-color: var(--look-sheet);
+}
+
+.looks:not([data-look="dark"])
+  :is(
+    :global(.tw-bg-iron-900),
+    :global(.tw-bg-iron-800),
+    :global(.tw-bg-iron-700),
+    [class*=" tw-bg-iron-900/"],
+    [class*=" tw-bg-iron-800/"],
+    [class*=" tw-bg-white/"]
+  ) {
+  background-color: var(--look-raised);
+}
+
+/* The main button and GMonster's words: ink with paper showing through. */
+.looks:not([data-look="dark"])
+  :is(:global(.tw-bg-iron-50), :global(.tw-bg-iron-200)) {
+  border-color: var(--look-ink);
+  background-color: var(--look-ink);
+  color: var(--look-sheet);
+}
+
+.looks:not([data-look="dark"])
+  :global(.tw-bg-iron-50)
+  :global(.tw-bg-iron-950) {
+  color: var(--look-ink);
+}
+
+.looks:not([data-look="dark"])
+  :global(.tw-bg-iron-50)
+  :global(.tw-text-iron-700) {
+  color: var(--look-sheet);
+}
+
+/* Words */
+.looks:not([data-look="dark"])
+  :is(
+    :global(.tw-text-iron-50),
+    :global(.tw-text-iron-100),
+    :global(.tw-text-iron-200),
+    :global(.tw-text-white):not([data-wave-send]),
+    button:not([class*=" tw-text-"])
+  ) {
+  color: var(--look-ink);
+}
+
+.looks:not([data-look="dark"]) :global(.tw-text-iron-300) {
+  color: var(--look-soft);
+}
+
+.looks:not([data-look="dark"])
+  :is(
+    :global(.tw-text-iron-400),
+    :global(.tw-text-iron-500),
+    :global(.tw-text-iron-600),
+    [class*="tw-text-white/"]
+  ) {
+  color: var(--look-faint);
+}
+
+.looks:not([data-look="dark"])
+  :is(:global(.tw-text-primary-300), :global(.tw-text-primary-400)) {
+  color: var(--look-link);
+}
+
+.looks:not([data-look="dark"]) :global(.tw-text-error) {
+  color: var(--look-error);
+}
+
+.looks:not([data-look="dark"]) :global(.tw-text-green) {
+  color: var(--look-green);
+}
+
+/* Level badges carry their own light colour. */
+.looks:not([data-look="dark"]) :global(.tw-rounded-full)[class*=" tw-text-[#"] {
+  filter: brightness(0.5) saturate(1.4);
+}
+
+.looks:not([data-look="dark"]) [data-wave-send]:disabled {
+  background-color: var(--look-raised);
+  color: var(--look-faint);
+}
+
+/* Lines */
+.looks:not([data-look="dark"]) :global(.tw-ring-iron-800) {
+  --tw-ring-color: var(--look-line);
+}
+
+.looks:not([data-look="dark"])
+  :is(
+    :global(.tw-border-iron-900),
+    :global(.tw-border-iron-800),
+    [class*=" tw-border-white/"],
+    [class*=" tw-border-iron-800/"]
+  ) {
+  border-color: var(--look-line);
+}
+
+.looks:not([data-look="dark"])
+  :is(:global(.tw-border-iron-700), :global(.tw-border-iron-650)) {
+  border-color: var(--look-line-strong);
+}
+
+.looks:not([data-look="dark"]) :global(.tw-border-iron-50) {
+  border-color: var(--look-ink);
+}
+
+/* Hover and press */
+@media (hover: hover) and (pointer: fine) {
+  .looks:not([data-look="dark"])
+    :is(button, a)[class*="hover:tw-bg-"]:hover:not(
+      :global(.tw-bg-iron-200),
+      :global(.tw-bg-iron-950)
+    ) {
+    background-color: var(--look-raised);
+    color: inherit;
+  }
+}

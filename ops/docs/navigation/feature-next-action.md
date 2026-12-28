@@ -63,6 +63,18 @@ The menu order never changes, so people can learn it:
 | Proposed contributions to dGDP | Main Stage leaderboard, additional actions |
 | Explore other projects         | `/discover`, for every other wave          |
 
+## Looks
+
+Dark is the default. Below the menu, `Light` and `Paper` change this page only,
+and the browser remembers the choice.
+
+- Paper is ink on warm paper, with a book typeface and square corners. It needs a
+  desktop width; a narrower screen shows it as Light.
+- The site's side rail, footer and any menu that opens above the page stay dark.
+- `components/next-action/NextLooks.module.css` swaps the site's dark utilities
+  inside this page. If the whole site gets a light look, move the colours into the
+  Tailwind palette and delete that file.
+
 ## States and Failures
 
 - If replies don't load, the page says so and still offers the rest.
