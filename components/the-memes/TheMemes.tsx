@@ -201,6 +201,31 @@ function getCurrentBrowseHref(
   });
 }
 
+/**
+ * Shows the selected view in the address bar. The list loads in the browser,
+ * so this needs no server request. Next keeps useSearchParams in step with the
+ * History API.
+ */
+function updateBrowseUrl({
+  href,
+  currentHref,
+  isUserChange,
+}: {
+  readonly href: string;
+  readonly currentHref: string;
+  readonly isUserChange: boolean;
+}): void {
+  // The URL already names this view on a first load, and after Back or
+  // Forward. Writing it again would add a second history entry.
+  if (href === currentHref) return;
+
+  if (isUserChange) {
+    globalThis.history.pushState(null, "", href);
+  } else {
+    globalThis.history.replaceState(null, "", href);
+  }
+}
+
 export default function TheMemesComponent({
   initialData,
   locale: linkLocale = DEFAULT_LOCALE,
@@ -398,21 +423,12 @@ export default function TheMemesComponent({
       sortDir: sortDir.toLowerCase(),
       yearId: activeYearId,
     });
-    const isUserChange = hasUserChangeRef.current;
+    updateBrowseUrl({
+      href,
+      currentHref: getCurrentBrowseHref(searchParamsRef.current, hrefOptions),
+      isUserChange: hasUserChangeRef.current,
+    });
     hasUserChangeRef.current = false;
-    // The URL already names this view on a first load, and after Back or
-    // Forward. Writing it again would add a second history entry.
-    if (href === getCurrentBrowseHref(searchParamsRef.current, hrefOptions)) {
-      return;
-    }
-
-    // The list loads in the browser, so the URL changes without a server
-    // request. Next keeps useSearchParams in step with the History API.
-    if (isUserChange) {
-      globalThis.history.pushState(null, "", href);
-    } else {
-      globalThis.history.replaceState(null, "", href);
-    }
   }, [
     activeSeasonId,
     activeYearId,
