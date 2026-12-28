@@ -1,0 +1,80 @@
+name: Perf Lab
+on:
+  push:
+    branches: [perf-lab]
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - id: p
+        run: echo "jobs=$(jq -c . jobs.json)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    name: ${{ matrix.job.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BASE_SHA: 350bb8b9031fd989c9df2e04c1f2701fa3521752
+      API_ENDPOINT: "https://api.6529.io"
+      WS_ENDPOINT: "wss://ws.6529.io"
+      ALLOWLIST_API_ENDPOINT: "https://allowlist-api.6529.io"
+      BASE_ENDPOINT: "http://localhost:3001"
+      NEXTGEN_CHAIN_ID: "1"
+      MOBILE_APP_SCHEME: "mobile6529"
+      CORE_SCHEME: "core6529"
+      IPFS_GATEWAY_ENDPOINT: "https://ipfs.6529.io"
+      NEXT_TELEMETRY_DISABLED: "1"
+      JOB_ARGS: ${{ matrix.job.args }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { path: lab, persist-credentials: false }
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with: { ref: "${{ matrix.job.ref }}", path: after, fetch-depth: 60, persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: "22.24.0" }
+      - name: pnpm
+        working-directory: after
+        run: |
+          corepack enable pnpm
+          corepack prepare "$(node -p 'require("./package.json").packageManager')" --activate
+          git update-ref refs/remotes/origin/main "$BASE_SHA"
+          echo "npm_config_store_dir=$HOME/.pnpm-store" >> "$GITHUB_ENV"
+      - uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ~/.pnpm-store
+          key: pnpm-${{ hashFiles('after/pnpm-lock.yaml') }}
+      - id: sfw
+        uses: SocketDev/action@2d3f25590c6ed6ba11a9a14c064d962a3a04698f # v1.3.1
+        with: { mode: firewall }
+      - name: Install
+        working-directory: after
+        env: { SFW_BIN: "${{ steps.sfw.outputs.firewall-path-binary }}" }
+        run: ./bin/6529 ci
+      - name: Base build cache
+        if: startsWith(matrix.job.script, 'measure')
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: before-next.tar.zst
+          key: before-next-${{ env.BASE_SHA }}-v1
+      - name: Install base
+        if: startsWith(matrix.job.script, 'measure')
+        working-directory: after
+        env: { SFW_BIN: "${{ steps.sfw.outputs.firewall-path-binary }}" }
+        run: |
+          git worktree add ../before "$BASE_SHA"
+          cd ../before && ./bin/6529 ci
+          ./bin/6529 exec playwright install --with-deps chromium
+      - name: Run
+        run: mkdir -p out && bash "lab/run/${{ matrix.job.script }}.sh"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with: { name: "out-${{ matrix.job.name }}", path: out, if-no-files-found: ignore }

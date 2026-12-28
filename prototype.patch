@@ -1,0 +1,614 @@
+diff --git a/app/waves/waves-page.shared.tsx b/app/waves/waves-page.shared.tsx
+index 4e9ad23b0..0173a2c03 100644
+--- a/app/waves/waves-page.shared.tsx
++++ b/app/waves/waves-page.shared.tsx
+@@ -139,7 +139,7 @@ const fetchWaveCached = cache(
+         wave: await commonApiFetch<ApiWave>({
+           endpoint: `waves/${waveId}`,
+           headers,
+-        }),
++        }).then((w) => ({ ...w, description_drop: { ...w.description_drop, reactions: [] } })),
+       };
+     } catch (error) {
+       console.warn("Failed to fetch wave", { waveId, error });
+diff --git a/components/brain/my-stream/MyStreamWaveContent.tsx b/components/brain/my-stream/MyStreamWaveContent.tsx
+index 6ecd4272b..10ea7869b 100644
+--- a/components/brain/my-stream/MyStreamWaveContent.tsx
++++ b/components/brain/my-stream/MyStreamWaveContent.tsx
+@@ -54,7 +54,7 @@ import {
+   useWaveOutcomeVisibility,
+   useWaveSubmissionButtonLabelOverride,
+ } from "@/hooks/waves/useWaveMetadata";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import { getWavePathRoute } from "@/helpers/navigation.helpers";
+ import { useWaveViewMode } from "@/hooks/useWaveViewMode";
+ import { useWave } from "@/hooks/useWave";
+diff --git a/components/brain/my-stream/tabs/MyStreamWaveTabsDefault.tsx b/components/brain/my-stream/tabs/MyStreamWaveTabsDefault.tsx
+index 8e5b32e7f..16d3e9a38 100644
+--- a/components/brain/my-stream/tabs/MyStreamWaveTabsDefault.tsx
++++ b/components/brain/my-stream/tabs/MyStreamWaveTabsDefault.tsx
+@@ -10,7 +10,7 @@ import {
+   Squares2X2Icon,
+ } from "@heroicons/react/24/outline";
+ import type { CompactMenuItem } from "@/components/compact-menu";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import { useContentTab } from "@/components/brain/ContentTabContext";
+ import { getBoostedDropsDisplayPreferenceMenuItems } from "@/components/waves/boosted-drops/BoostedDropsDisplayPreference";
+ import Button from "@/components/utils/button/Button";
+diff --git a/components/brain/my-stream/tabs/MyStreamWaveTabsMeme.tsx b/components/brain/my-stream/tabs/MyStreamWaveTabsMeme.tsx
+index 4a8d06623..7dedde636 100644
+--- a/components/brain/my-stream/tabs/MyStreamWaveTabsMeme.tsx
++++ b/components/brain/my-stream/tabs/MyStreamWaveTabsMeme.tsx
+@@ -10,7 +10,7 @@ import { useDisplayTimeZone } from "@/hooks/useDisplayTimeZone";
+ import { t } from "@/i18n/messages";
+ import { getMemesSubmissionHelp } from "./memesSubmissionHelp";
+ import { useWave, SubmissionStatus } from "@/hooks/useWave";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import { useContentTab } from "@/components/brain/ContentTabContext";
+ import MemesArtSubmissionModal from "@/components/waves/memes/LazyMemesArtSubmissionModal";
+ import type { ApiWave } from "@/generated/models/ApiWave";
+diff --git a/components/drops/create/utils/CreateDropWrapper.tsx b/components/drops/create/utils/CreateDropWrapper.tsx
+index 412cff0e8..a147b3b22 100644
+--- a/components/drops/create/utils/CreateDropWrapper.tsx
++++ b/components/drops/create/utils/CreateDropWrapper.tsx
+@@ -31,7 +31,7 @@ import type {
+   MentionedWave,
+   ReferencedNft,
+ } from "@/entities/IDrop";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import type { CreateDropType } from "../types";
+ import { CreateDropViewType } from "../types";
+ import { MENTION_TRANSFORMER } from "../lexical/transformers/MentionTransformer";
+diff --git a/components/header/NetworkHealthCTA.tsx b/components/header/NetworkHealthCTA.tsx
+index fa2bf63c0..dc3c9b2a6 100644
+--- a/components/header/NetworkHealthCTA.tsx
++++ b/components/header/NetworkHealthCTA.tsx
+@@ -4,7 +4,7 @@ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ import { HeartIcon } from "@heroicons/react/24/outline";
+ import clsx from "clsx";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import type { ComponentProps } from "react";
+ 
+ type NetworkHealthCTAProps = Omit<
+diff --git a/components/home/HomePageContent.tsx b/components/home/HomePageContent.tsx
+index 0fed0bc86..6cc10a44c 100644
+--- a/components/home/HomePageContent.tsx
++++ b/components/home/HomePageContent.tsx
+@@ -39,12 +39,10 @@ export default function HomePageContent({ initialDrop }: HomePageContentProps) {
+ }
+ 
+ function HomePageSections({ initialDrop }: HomePageContentProps) {
+-  const { connectionState, hasValidWalletAuth } = useSeizeConnectContext();
++  const { hasValidWalletAuth } = useSeizeConnectContext();
+   const mintStatus = useNowMintingStatus();
+   const { rootRef, onClickCapture } = useHomepageTracking(hasValidWalletAuth);
+   const showNewcomerIntro =
+-    connectionState !== "initializing" &&
+-    connectionState !== "connecting" &&
+     !hasValidWalletAuth;
+ 
+   useEffect(() => {
+diff --git a/components/home/boosted/BoostedDropCardHome.tsx b/components/home/boosted/BoostedDropCardHome.tsx
+index f6214d35d..74a0b3aa8 100644
+--- a/components/home/boosted/BoostedDropCardHome.tsx
++++ b/components/home/boosted/BoostedDropCardHome.tsx
+@@ -15,7 +15,7 @@ import { convertApiDropToExtendedDrop } from "@/helpers/waves/drop.helpers";
+ import { useDropBoostMutation } from "@/hooks/drops/useDropBoostMutation";
+ import { t } from "@/i18n/messages";
+ import Image from "next/image";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import {
+   memo,
+   useCallback,
+diff --git a/components/home/explore-waves/ExploreWaveCard.tsx b/components/home/explore-waves/ExploreWaveCard.tsx
+index d400ac243..6e2acb05f 100644
+--- a/components/home/explore-waves/ExploreWaveCard.tsx
++++ b/components/home/explore-waves/ExploreWaveCard.tsx
+@@ -23,7 +23,7 @@ import {
+   ShieldCheckIcon,
+ } from "@heroicons/react/24/outline";
+ import Image from "next/image";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { useEffect, useRef, type ReactNode } from "react";
+ import { getWaveCardTint } from "./getWaveCardTint";
+ 
+diff --git a/components/home/explore-waves/ExploreWavesSection.tsx b/components/home/explore-waves/ExploreWavesSection.tsx
+index 2c3a17d80..8bbcb79eb 100644
+--- a/components/home/explore-waves/ExploreWavesSection.tsx
++++ b/components/home/explore-waves/ExploreWavesSection.tsx
+@@ -15,7 +15,7 @@ import { ApiWavesV2ListType } from "@/generated/models/ApiWavesV2ListType";
+ import { fetchWavesV2Page } from "@/services/api/waves-v2-api";
+ import { ArrowRightIcon } from "@heroicons/react/24/outline";
+ import { useQuery } from "@tanstack/react-query";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import type { SidebarWave } from "@/types/waves.types";
+ import { useRef, type ReactNode } from "react";
+ import { ExploreWaveCard } from "./ExploreWaveCard";
+diff --git a/components/home/hero/HeroHeader.tsx b/components/home/hero/HeroHeader.tsx
+index c4828bc39..b697b77f4 100644
+--- a/components/home/hero/HeroHeader.tsx
++++ b/components/home/hero/HeroHeader.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { HeartIcon } from "@heroicons/react/24/solid";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import type { ReactNode } from "react";
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+diff --git a/components/home/newcomer/HomeHowToStart.tsx b/components/home/newcomer/HomeHowToStart.tsx
+index 133864768..eee12ae50 100644
+--- a/components/home/newcomer/HomeHowToStart.tsx
++++ b/components/home/newcomer/HomeHowToStart.tsx
+@@ -2,7 +2,7 @@
+ import "@/i18n/namespaces/join-6529";
+ 
+ import { ArrowRightIcon } from "@heroicons/react/24/outline";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { useNftPurchasingVisibility } from "@/hooks/useNftPurchasingVisibility";
+ import { formatInteger } from "@/i18n/format";
+diff --git a/components/home/next-mint-leading/ComingUpArtistCredits.tsx b/components/home/next-mint-leading/ComingUpArtistCredits.tsx
+index 53a3e5f2e..b35010ae9 100644
+--- a/components/home/next-mint-leading/ComingUpArtistCredits.tsx
++++ b/components/home/next-mint-leading/ComingUpArtistCredits.tsx
+@@ -8,7 +8,7 @@ import { formatNumber } from "@/i18n/format";
+ import { t, tRich } from "@/i18n/messages";
+ import { getIdentityQueryOptions } from "@/services/api/identity-query";
+ import { useQueries } from "@tanstack/react-query";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ 
+ const CREDIT_LINK_CLASS =
+   "tw-min-h-6 tw-min-w-6 tw-rounded-sm tw-no-underline tw-transition-colors tw-duration-200 tw-ease-out focus-visible:tw-text-white focus-visible:tw-ring-2 focus-visible:tw-ring-primary-400 focus-visible:tw-ring-offset-2 focus-visible:tw-ring-offset-iron-950 motion-reduce:tw-transition-none";
+diff --git a/components/home/next-mint-leading/LeadingCard.tsx b/components/home/next-mint-leading/LeadingCard.tsx
+index cc3506995..e579ae2b9 100644
+--- a/components/home/next-mint-leading/LeadingCard.tsx
++++ b/components/home/next-mint-leading/LeadingCard.tsx
+@@ -15,7 +15,7 @@ import {
+ } from "@/helpers/waves/drop.helpers";
+ import useDeviceInfo from "@/hooks/useDeviceInfo";
+ import { useMediaQuery } from "@/hooks/useMediaQuery";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import clsx from "clsx";
+ import {
+   ComingUpArtistCredits,
+diff --git a/components/home/next-mint-leading/NextMintCard.tsx b/components/home/next-mint-leading/NextMintCard.tsx
+index cb0a04ef7..f4a8f62c0 100644
+--- a/components/home/next-mint-leading/NextMintCard.tsx
++++ b/components/home/next-mint-leading/NextMintCard.tsx
+@@ -13,7 +13,7 @@ import { ImageScale } from "@/helpers/image.helpers";
+ import { getWaveRoute } from "@/helpers/navigation.helpers";
+ import { getDropPreviewImageUrl } from "@/helpers/waves/drop.helpers";
+ import useDeviceInfo from "@/hooks/useDeviceInfo";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import clsx from "clsx";
+ import {
+   ComingUpArtistCredits,
+diff --git a/components/home/next-mint-leading/NextMintLeadingSection.tsx b/components/home/next-mint-leading/NextMintLeadingSection.tsx
+index ebb179606..a5cbc6df9 100644
+--- a/components/home/next-mint-leading/NextMintLeadingSection.tsx
++++ b/components/home/next-mint-leading/NextMintLeadingSection.tsx
+@@ -11,7 +11,7 @@ import { shouldShowNextWinnerInComingUp } from "@/helpers/mint-visibility.helper
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ import { ArrowRightIcon } from "@heroicons/react/24/outline";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { ComingUpNextDecision } from "./ComingUpNextDecision";
+ import { LeadingCard } from "./LeadingCard";
+ import { NextMintCard } from "./NextMintCard";
+diff --git a/components/home/now-minting/ArtistPill.tsx b/components/home/now-minting/ArtistPill.tsx
+index a559feb13..bcdb7c75b 100644
+--- a/components/home/now-minting/ArtistPill.tsx
++++ b/components/home/now-minting/ArtistPill.tsx
+@@ -4,7 +4,7 @@ import { getScaledImageUri, ImageScale } from "@/helpers/image.helpers";
+ import { useIdentity } from "@/hooks/useIdentity";
+ import clsx from "clsx";
+ import Image from "next/image";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ 
+ interface ArtistPillProps {
+   readonly appearance?: "minimal" | "pill";
+diff --git a/components/home/now-minting/LatestDropNextMintPanel.tsx b/components/home/now-minting/LatestDropNextMintPanel.tsx
+index f5539202f..2534fe279 100644
+--- a/components/home/now-minting/LatestDropNextMintPanel.tsx
++++ b/components/home/now-minting/LatestDropNextMintPanel.tsx
+@@ -21,7 +21,7 @@ import { formatDate, formatInteger, formatTime } from "@/i18n/format";
+ import type { SupportedLocale } from "@/i18n/locales";
+ import { t } from "@/i18n/messages";
+ import dynamic from "next/dynamic";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { useSyncExternalStore } from "react";
+ import HomeArtworkFrame from "./HomeArtworkFrame";
+ import ArtistPill from "./ArtistPill";
+diff --git a/components/home/now-minting/MemeSubscriptionAwarenessRow.tsx b/components/home/now-minting/MemeSubscriptionAwarenessRow.tsx
+index 387d59968..a7ef0ccbc 100644
+--- a/components/home/now-minting/MemeSubscriptionAwarenessRow.tsx
++++ b/components/home/now-minting/MemeSubscriptionAwarenessRow.tsx
+@@ -11,7 +11,7 @@ import {
+   QuestionMarkCircleIcon,
+ } from "@heroicons/react/24/outline";
+ import clsx from "clsx";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { useId, type ReactNode } from "react";
+ import { Tooltip } from "react-tooltip";
+ import { ABOUT_SUBSCRIPTIONS_HREF } from "../../user/subscriptions/subscriptionNavigation";
+diff --git a/components/home/now-minting/NowMintingDetailsAccordion.tsx b/components/home/now-minting/NowMintingDetailsAccordion.tsx
+index 94a71cbef..35f2442b8 100644
+--- a/components/home/now-minting/NowMintingDetailsAccordion.tsx
++++ b/components/home/now-minting/NowMintingDetailsAccordion.tsx
+@@ -6,7 +6,7 @@ import MemePageMainStageSubmissionLink from "@/components/the-memes/MemePageMain
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ import clsx from "clsx";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import styles from "./NowMintingDetailsAccordion.module.css";
+ 
+ interface NowMintingDetailsAccordionProps {
+diff --git a/components/home/now-minting/NowMintingHeader.tsx b/components/home/now-minting/NowMintingHeader.tsx
+index d1b11380b..df62efff8 100644
+--- a/components/home/now-minting/NowMintingHeader.tsx
++++ b/components/home/now-minting/NowMintingHeader.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { MainStageMemeCardPill } from "@/components/memes/drops/MainStageMemeCardLink";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import ArtistPill from "./ArtistPill";
+ 
+ interface NowMintingHeaderProps {
+diff --git a/components/layout/SmallScreenHeader.tsx b/components/layout/SmallScreenHeader.tsx
+index 28e67ba9c..8771f0ffb 100644
+--- a/components/layout/SmallScreenHeader.tsx
++++ b/components/layout/SmallScreenHeader.tsx
+@@ -13,7 +13,7 @@ import TranslationNotice from "@/components/i18n/DeferredTranslationNotice";
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ import Image from "next/image";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { usePathname, useSearchParams } from "next/navigation";
+ import { Suspense } from "react";
+ 
+diff --git a/components/layout/sidebar/WebSidebarHeader.tsx b/components/layout/sidebar/WebSidebarHeader.tsx
+index 8e7ea7056..93c291580 100644
+--- a/components/layout/sidebar/WebSidebarHeader.tsx
++++ b/components/layout/sidebar/WebSidebarHeader.tsx
+@@ -7,7 +7,7 @@ import IconButton from "@/components/utils/button/IconButton";
+ 
+ import { ChevronLeftIcon } from "@heroicons/react/24/outline";
+ import Image from "next/image";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import EnvironmentBadge from "@/components/common/EnvironmentBadge";
+ 
+ interface WebSidebarHeaderProps {
+diff --git a/components/layout/sidebar/WebSidebarUser.tsx b/components/layout/sidebar/WebSidebarUser.tsx
+index 0e87dc773..10133212d 100644
+--- a/components/layout/sidebar/WebSidebarUser.tsx
++++ b/components/layout/sidebar/WebSidebarUser.tsx
+@@ -4,7 +4,7 @@ import { useBookmarkStatus } from "@/hooks/drops/useDropBookmarks";
+ 
+ import { EllipsisVerticalIcon } from "@heroicons/react/24/outline";
+ import { memo, useEffect, useId, useRef, useState } from "react";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { useClickAway } from "react-use";
+ import { getConnectionProfileIndicator } from "@/components/auth/connection-state-indicator";
+ import CircleLoader, {
+diff --git a/components/layout/sidebar/nav/WebSidebarExpandable.tsx b/components/layout/sidebar/nav/WebSidebarExpandable.tsx
+index a8953573e..c4564d726 100644
+--- a/components/layout/sidebar/nav/WebSidebarExpandable.tsx
++++ b/components/layout/sidebar/nav/WebSidebarExpandable.tsx
+@@ -2,7 +2,7 @@
+ 
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import React, { useState, useMemo, useCallback } from "react";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { ChevronRightIcon } from "@heroicons/react/24/outline";
+ import WebSidebarNavItem from "./WebSidebarNavItem";
+ import WebSidebarExpandableGroup from "./WebSidebarExpandableGroup";
+diff --git a/components/layout/sidebar/nav/WebSidebarExpandableGroup.tsx b/components/layout/sidebar/nav/WebSidebarExpandableGroup.tsx
+index d12628bc2..99a171c4a 100644
+--- a/components/layout/sidebar/nav/WebSidebarExpandableGroup.tsx
++++ b/components/layout/sidebar/nav/WebSidebarExpandableGroup.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import React, { useCallback, useMemo } from "react";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import { ChevronRightIcon } from "@heroicons/react/24/outline";
+ import type { SidebarNavItem } from "@/components/navigation/navTypes";
+ import { isSidebarNavItemActive } from "./sidebarActive";
+diff --git a/components/layout/sidebar/nav/WebSidebarNavItem.tsx b/components/layout/sidebar/nav/WebSidebarNavItem.tsx
+index 0aea2491d..c7e3b897a 100644
+--- a/components/layout/sidebar/nav/WebSidebarNavItem.tsx
++++ b/components/layout/sidebar/nav/WebSidebarNavItem.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import React from "react";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import useDeviceInfo from "../../../../hooks/useDeviceInfo";
+ import { useHasHydrated } from "@/hooks/useHasHydrated";
+ 
+diff --git a/components/layout/sidebar/nav/WebSidebarSubmenu.tsx b/components/layout/sidebar/nav/WebSidebarSubmenu.tsx
+index 7c72130f9..591904838 100644
+--- a/components/layout/sidebar/nav/WebSidebarSubmenu.tsx
++++ b/components/layout/sidebar/nav/WebSidebarSubmenu.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+-import Link from "next/link";
++import Link from "@/components/navigation/IntentLink";
+ import {
+   useCallback,
+   useEffect,
+diff --git a/components/shared/WavesMessagesWrapper.tsx b/components/shared/WavesMessagesWrapper.tsx
+index 13ff038f9..6afba925d 100644
+--- a/components/shared/WavesMessagesWrapper.tsx
++++ b/components/shared/WavesMessagesWrapper.tsx
+@@ -9,7 +9,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
+ import { usePathname, useSearchParams } from "next/navigation";
+ import type { ReactNode } from "react";
+ import React, { useCallback, useEffect, useMemo, useState } from "react";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import {
+   getActiveWaveIdFromUrl,
+   isEncryptedMessagesPathname,
+diff --git a/components/token-list/VirtualizedTokenList.tsx b/components/token-list/VirtualizedTokenList.tsx
+index 24d61be71..d0b72acea 100644
+--- a/components/token-list/VirtualizedTokenList.tsx
++++ b/components/token-list/VirtualizedTokenList.tsx
+@@ -4,7 +4,7 @@ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ import "@/i18n/namespaces/token-picker";
+ import { useMemo } from "react";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ 
+ import type { VirtualizedTokenListProps } from "./types";
+ 
+diff --git a/components/utils/select/CommonSelect.tsx b/components/utils/select/CommonSelect.tsx
+index 1f62863f7..3c328c08a 100644
+--- a/components/utils/select/CommonSelect.tsx
++++ b/components/utils/select/CommonSelect.tsx
+@@ -1,6 +1,6 @@
+ import type { SortDirection } from "@/entities/ISort";
+ import type { ReactNode, RefObject } from "react";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import CommonDropdown from "./dropdown/CommonDropdown";
+ import CommonTabs from "./tabs/CommonTabs";
+ import type {
+diff --git a/components/utils/select/dropdown/CommonDropdownItemsWrapper.tsx b/components/utils/select/dropdown/CommonDropdownItemsWrapper.tsx
+index 44a6bb7f3..175d51535 100644
+--- a/components/utils/select/dropdown/CommonDropdownItemsWrapper.tsx
++++ b/components/utils/select/dropdown/CommonDropdownItemsWrapper.tsx
+@@ -3,7 +3,7 @@
+ import type { ReactElement, RefObject } from "react";
+ import { useEffect } from "react";
+ import CommonDropdownItemsMobileWrapper from "./CommonDropdownItemsMobileWrapper";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import CommonDropdownItemsDefaultWrapper from "./CommonDropdownItemsDefaultWrapper";
+ 
+ type DropdownHorizontalAlign = "auto" | "left" | "right";
+diff --git a/components/utils/select/dropdown/FilterGridDropdownItemsWrapper.tsx b/components/utils/select/dropdown/FilterGridDropdownItemsWrapper.tsx
+index f79b26aa0..ed50de64b 100644
+--- a/components/utils/select/dropdown/FilterGridDropdownItemsWrapper.tsx
++++ b/components/utils/select/dropdown/FilterGridDropdownItemsWrapper.tsx
+@@ -2,7 +2,7 @@
+ 
+ import type { ReactNode, RefObject } from "react";
+ import { useEffect, useState } from "react";
+-import { createBreakpoint } from "react-use";
++import { createBreakpoint } from "@/hooks/useMinWidth";
+ import FilterGridDropdownDesktopWrapper from "./FilterGridDropdownDesktopWrapper";
+ import FilterGridDropdownMobileWrapper from "./FilterGridDropdownMobileWrapper";
+ 
+diff --git a/components/waves/PublicWaveFeedGate.module.css b/components/waves/PublicWaveFeedGate.module.css
+index f66ee9677..dd92b448f 100644
+--- a/components/waves/PublicWaveFeedGate.module.css
++++ b/components/waves/PublicWaveFeedGate.module.css
+@@ -15,11 +15,21 @@
+     display: flex;
+   }
+ 
++  .loading {
++    position: absolute;
++    inset: 0;
++    animation: previewHide 0s linear 500ms forwards;
++  }
++
+   .publicFeed {
+-    display: none;
++    visibility: hidden;
++    animation: previewShow 0s linear 500ms forwards;
+   }
+ }
+ 
++@keyframes previewShow { to { visibility: visible; } }
++@keyframes previewHide { to { visibility: hidden; } }
++
+ @media (scripting: none) {
+   /* React streams this boundary in a hidden body child and uses a script
+      to insert it into the layout. Let the public preview fill the viewport
+@@ -39,11 +49,7 @@
+   }
+ }
+ 
+-/* Progressive fallback for browsers without the scripting media feature. */
+-.enhanced .loading {
+-  display: flex;
+-}
+ 
+-.enhanced .publicFeed {
+-  display: none;
+-}
++/* After hydration the choice is made: keep the text up, no second delay. */
++.enhanced .loading { display: none; }
++.enhanced .publicFeed { visibility: visible; animation: none; }
+diff --git a/components/waves/WavesRouteLoading.tsx b/components/waves/WavesRouteLoading.tsx
+index 1fd96e0d1..10da425f9 100644
+--- a/components/waves/WavesRouteLoading.tsx
++++ b/components/waves/WavesRouteLoading.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { Suspense } from "react";
++import { Suspense, useState } from "react";
+ import { usePathname, useSearchParams } from "next/navigation";
+ import { getWaveIdFromPathname } from "@/helpers/navigation.helpers";
+ import { isCompetitionPathname } from "@/helpers/competition.helpers";
+@@ -9,6 +9,15 @@ import SingleWaveDropLoading from "@/components/waves/drop/SingleWaveDropLoading
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import { t } from "@/i18n/messages";
+ 
++const keptPreviews = new Map<string, string>();
++/** The server's copy of this wave's messages, if it is (or was) on screen. */
++function readPreview(waveId: string | null): string | null {
++  if (!waveId || typeof document === "undefined") return null;
++  const node = document.querySelector(`[data-public-wave-feed="${CSS.escape(waveId)}"]`);
++  if (node) keptPreviews.set(waveId, node.outerHTML);
++  return keptPreviews.get(waveId) ?? null;
++}
++
+ interface WavesRouteLoadingProps {
+   readonly showSidebar?: boolean;
+ }
+@@ -19,7 +28,9 @@ function WavesRouteLoadingContent({
+   const searchParams = useSearchParams();
+   const pathname = usePathname();
+   const locale = useBrowserLocale();
++  const [preview] = useState(() => readPreview(getWaveIdFromPathname(pathname)));
+   if (searchParams.get("drop")?.trim()) return <SingleWaveDropLoading />;
++  if (preview) return <div className="tailwind-scope tw-flex tw-h-full tw-min-h-0 tw-flex-1 tw-flex-col" style={{ height: "100%" }} dangerouslySetInnerHTML={{ __html: preview }} />;
+   return (
+     <StreamRouteLoadingShell
+       ariaLabel={t(locale, "waves.loadingStatus")}
+diff --git a/components/waves/layout/WavesLayout.tsx b/components/waves/layout/WavesLayout.tsx
+index 041f704c9..6c4c3739b 100644
+--- a/components/waves/layout/WavesLayout.tsx
++++ b/components/waves/layout/WavesLayout.tsx
+@@ -1,6 +1,5 @@
+ "use client";
+ 
+-import dynamic from "next/dynamic";
+ import { usePathname } from "next/navigation";
+ import { usePhoneNavigationScreen } from "@/contexts/PhoneNavigationScreenContext";
+ import { isCompetitionPathname } from "@/helpers/competition.helpers";
+@@ -13,8 +12,8 @@ import {
+   markMobileLaunchStep,
+   scheduleMobileLaunchFlush,
+ } from "../../../utils/monitoring/mobileLaunchTiming";
++import WavesDesktop from "../WavesDesktop";
+ import WavesMobile from "../WavesMobile";
+-import WavesRouteLoading from "../WavesRouteLoading";
+ import useBodyScrollLock from "@/hooks/useBodyScrollLock";
+ import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+ import "@/i18n/namespaces/wave-stream-controls";
+@@ -37,20 +36,7 @@ const WAVES_CONTENT_STATE_MEASURING = "measuring";
+ const WAVES_CONTENT_STATE_NEEDS_PROFILE = "needs-profile";
+ const WAVES_CONTENT_STATE_NOT_AVAILABLE = "not-available";
+ 
+-function WavesBranchLoadingFallback() {
+-  return (
+-    <div className="tw-flex tw-min-h-screen tw-flex-1 tw-bg-black">
+-      <WavesRouteLoading showSidebar />
+-    </div>
+-  );
+-}
+ 
+-const WavesDesktop = dynamic<WavesBranchProps>(
+-  () => import("../WavesDesktop"),
+-  {
+-    loading: () => <WavesBranchLoadingFallback />,
+-  }
+-);
+ 
+ function WavesContentLoadingFallback() {
+   const locale = useBrowserLocale();
+diff --git a/components/navigation/IntentLink.tsx b/components/navigation/IntentLink.tsx
+new file mode 100644
+index 000000000..63757fed1
+--- /dev/null
++++ b/components/navigation/IntentLink.tsx
+@@ -0,0 +1,28 @@
++"use client";
++import Link from "next/link";
++import { useRouter } from "next/navigation";
++import { type ComponentProps, useCallback, useRef } from "react";
++
++type Props = ComponentProps<typeof Link>;
++
++/** A Link that prefetches on hover, focus or touch, not when it is merely visible. */
++export default function IntentLink({ href, onPointerEnter, onFocus, onTouchStart, ...rest }: Props) {
++  const router = useRouter();
++  const done = useRef<string | null>(null);
++  const warm = useCallback(() => {
++    const target = typeof href === "string" ? href : null;
++    if (!target || done.current === target || !target.startsWith("/")) return;
++    done.current = target;
++    router.prefetch(target);
++  }, [href, router]);
++  return (
++    <Link
++      {...rest}
++      href={href}
++      prefetch={false}
++      onPointerEnter={(e) => { warm(); onPointerEnter?.(e); }}
++      onFocus={(e) => { warm(); onFocus?.(e); }}
++      onTouchStart={(e) => { warm(); onTouchStart?.(e); }}
++    />
++  );
++}
+diff --git a/hooks/useMinWidth.ts b/hooks/useMinWidth.ts
+new file mode 100644
+index 000000000..2a725cf1b
+--- /dev/null
++++ b/hooks/useMinWidth.ts
+@@ -0,0 +1,19 @@
++"use client";
++import { useMemo, useSyncExternalStore } from "react";
++
++/** Drop-in for react-use createBreakpoint: matchMedia only, no layout reads, no per-render listeners. */
++export function createBreakpoint<K extends string>(points: Record<K, number>) {
++  const sorted = (Object.entries(points) as [K, number][]).sort((a, b) => a[1] - b[1]);
++  const queries = () => sorted.map(([n, w]) => [n, window.matchMedia(`(min-width: ${w}px)`)] as const);
++  return () => {
++    const store = useMemo(() => {
++      if (typeof window === "undefined") return null;
++      const qs = queries();
++      return {
++        subscribe: (cb: () => void) => { qs.forEach(([, q]) => q.addEventListener("change", cb)); return () => qs.forEach(([, q]) => q.removeEventListener("change", cb)); },
++        get: () => qs.reduce<K>((acc, [n, q]) => (q.matches ? n : acc), sorted[0]![0]),
++      };
++    }, []);
++    return useSyncExternalStore(store?.subscribe ?? (() => () => {}), store?.get ?? (() => sorted[0]![0]), () => sorted[0]![0]);
++  };
++}

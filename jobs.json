@@ -1,0 +1,8 @@
+[
+ {"name":"base-measure","ref":"upstream-perf-base","script":"measure-base","args":""},
+ {"name":"base-checks","ref":"upstream-perf-base","script":"checks","args":""},
+ {"name":"base-test-1","ref":"upstream-perf-base","script":"test","args":"1/4"},
+ {"name":"base-test-2","ref":"upstream-perf-base","script":"test","args":"2/4"},
+ {"name":"base-test-3","ref":"upstream-perf-base","script":"test","args":"3/4"},
+ {"name":"base-test-4","ref":"upstream-perf-base","script":"test","args":"4/4"}
+]

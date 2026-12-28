@@ -1,0 +1,13 @@
+diff --git a/config/nextConfig.ts b/config/nextConfig.ts
+index 1df5f2ad5..502415e45 100644
+--- a/config/nextConfig.ts
++++ b/config/nextConfig.ts
+@@ -190,6 +190,8 @@ export function sharedConfig(
+       maximumResponseBody: IMAGE_MAXIMUM_RESPONSE_BODY_BYTES,
+     },
+     poweredByHeader: false,
++    typescript: { ignoreBuildErrors: true },
++    productionBrowserSourceMaps: true,
+     // The free-solid barrel defines every icon inline, so bundles keep far
+     // more icons than a page draws. Rewriting each named import to its
+     // single-icon module (`@fortawesome/free-solid-svg-icons/faPlus`) ships
