@@ -24,9 +24,12 @@ function LocalizedDropPreview({ drop, locale }: SelectedDropPreview) {
 }
 
 export default function WavesPageClient({
+  opensAtMessage = false,
   publicPreview = null,
   waveName,
 }: {
+  /** The URL names one message, so the latest messages would mislead. */
+  readonly opensAtMessage?: boolean;
   readonly publicPreview?: WavesPublicPreview | null;
   readonly waveName?: string | undefined;
 }) {
@@ -48,6 +51,7 @@ export default function WavesPageClient({
     <PublicWaveFeedGate
       key={waveId}
       fallback={fallback}
+      showWhenSlow={"feed" in publicPreview && !opensAtMessage}
       waveId={waveId}
       waveName={waveName}
     >

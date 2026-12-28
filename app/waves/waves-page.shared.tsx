@@ -324,6 +324,9 @@ export async function renderWavesPageContent({
   }
   const wavesPageClient = (
     <WavesPageClient
+      opensAtMessage={Boolean(
+        getFirstSearchParamValue(searchParams, "serialNo")?.trim()
+      )}
       publicPreview={publicPreview}
       waveName={context.wave?.name}
     />

@@ -8,17 +8,20 @@ import { useContentTab } from "@/components/brain/ContentTabContext";
 import { useHasHydrated } from "@/hooks/useHasHydrated";
 import { MyStreamWaveTab } from "@/types/waves.types";
 import { PublicWaveFeedReadyContext } from "./PublicWaveFeedReady";
-import WaveChatLoading from "./WaveChatLoading";
+import PublicWavePreview from "./PublicWavePreview";
+import { closePublicWavePreview } from "./publicWavePreviewStore";
 import styles from "./PublicWaveFeedGate.module.css";
 
 export default function PublicWaveFeedGate({
   children,
   fallback,
+  showWhenSlow = false,
   waveId,
   waveName,
 }: {
   readonly children: ReactNode;
   readonly fallback: ReactNode;
+  readonly showWhenSlow?: boolean;
   readonly waveId: string;
   readonly waveName?: string | undefined;
 }) {
@@ -32,6 +35,7 @@ export default function PublicWaveFeedGate({
   const activeWaveId = myStream?.activeWave.id ?? null;
   const markReady = useCallback(() => {
     if (activeWaveId !== waveId) return;
+    closePublicWavePreview(waveId);
     const token = Symbol();
     setReadiness({ waveId, token });
     return () =>
@@ -60,17 +64,13 @@ export default function PublicWaveFeedGate({
           {children}
         </div>
         {showFallback ? (
-          <div
-            className={clsx(
-              "tw-absolute tw-inset-0 tw-z-10 tw-overflow-y-auto tw-bg-iron-950",
-              hydrated && styles["enhanced"]
-            )}
+          <PublicWavePreview
+            showWhenSlow={showWhenSlow}
+            waveId={waveId}
+            waveName={waveName}
           >
-            <div className={styles["loading"]}>
-              <WaveChatLoading waveName={waveName} />
-            </div>
-            <div className={styles["publicFeed"]}>{fallback}</div>
-          </div>
+            {fallback}
+          </PublicWavePreview>
         ) : null}
       </div>
     </PublicWaveFeedReadyContext>

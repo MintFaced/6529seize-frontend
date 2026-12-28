@@ -1,10 +1,10 @@
 import WavesLayout from "@/components/waves/layout/WavesLayout";
 import { render, screen } from "@testing-library/react";
-import React from "react";
+import type React from "react";
+import { renderToString } from "react-dom/server";
 
 let mockPathname = "/waves";
 let mockSearchParams = new URLSearchParams();
-let mockDesktopLoading = false;
 jest.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
   useSearchParams: () => mockSearchParams,
@@ -21,31 +21,6 @@ jest.mock("@/utils/monitoring/mobileLaunchTiming", () => ({
   scheduleMobileLaunchFlush: (...args: unknown[]) =>
     mockScheduleMobileLaunchFlush(...args),
 }));
-
-jest.mock(
-  "next/dynamic",
-  () =>
-    (
-      loader: () => Promise<unknown>,
-      options: { loading: () => React.ReactNode }
-    ) => {
-      const loaderSource = loader.toString();
-
-      if (loaderSource.includes("WavesDesktop")) {
-        return (props: { readonly children: React.ReactNode }) =>
-          mockDesktopLoading
-            ? options.loading()
-            : React.createElement(
-                require("@/components/waves/WavesDesktop").default,
-                props
-              );
-      }
-
-      throw new Error(
-        `Unexpected dynamic import in WavesLayout test: ${loaderSource}`
-      );
-    }
-);
 
 jest.mock("../../../hooks/useAuthenticatedContent", () => ({
   useAuthenticatedContent: () => mockUseAuthenticatedContent(),
@@ -90,7 +65,6 @@ describe("WavesLayout", () => {
   beforeEach(() => {
     mockPathname = "/waves";
     mockSearchParams = new URLSearchParams();
-    mockDesktopLoading = false;
     mockMarkMobileLaunchStep.mockClear();
     mockScheduleMobileLaunchFlush.mockClear();
     mockUseAuthenticatedContent.mockReturnValue({
@@ -181,28 +155,19 @@ describe("WavesLayout", () => {
     }
   });
 
-  it("keeps the detail loader visible while the desktop shell module loads", () => {
-    mockPathname = "/waves/wave-1";
-    mockSearchParams = new URLSearchParams("drop=drop-1");
-    mockDesktopLoading = true;
-    render(<WavesLayout>Wave content</WavesLayout>);
-    expect(
-      screen.getByRole("status", { name: "Loading…" })
-    ).toBeInTheDocument();
-    expect(screen.queryByText("Wave content")).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId("stream-route-loading-shell")
-    ).not.toBeInTheDocument();
-  });
+  it.each(["", "drop=drop-1"])(
+    "has the page in its first render, with no shell loader (?%s)",
+    (query) => {
+      mockPathname = "/waves/wave-1";
+      mockSearchParams = new URLSearchParams(query);
 
-  it("retains the wave shell loader for ordinary navigation while its module loads", () => {
-    mockDesktopLoading = true;
-    render(<WavesLayout>Wave content</WavesLayout>);
-    expect(
-      screen.getByTestId("stream-route-loading-shell")
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId("single-drop-loading")).not.toBeInTheDocument();
-  });
+      const html = renderToString(<WavesLayout>Wave content</WavesLayout>);
+
+      expect(html).toContain("Wave content");
+      expect(html).not.toContain("stream-route-loading-shell");
+      expect(html).not.toContain("single-drop-loading");
+    }
+  );
 
   it("renders WavesMobile and children for logged-out app users", () => {
     mockUseDeviceInfo.mockReturnValue({ isApp: true, isMobileDevice: true });

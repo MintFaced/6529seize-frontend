@@ -1,25 +1,3 @@
-.loading {
-  display: none;
-  height: 100%;
-}
-
-.publicFeed {
-  height: 100%;
-}
-
-/* Choose before JavaScript executes, so the server preview never flashes in
-   an interactive browser. With scripting disabled, the semantic feed stays
-   readable. No user-agent detection or alternate crawler response is needed. */
-@media (scripting: enabled) {
-  .loading {
-    display: flex;
-  }
-
-  .publicFeed {
-    display: none;
-  }
-}
-
 @media (scripting: none) {
   /* React streams this boundary in a hidden body child and uses a script
      to insert it into the layout. Let the public preview fill the viewport
@@ -37,13 +15,4 @@
   .previewGate > [inert] {
     display: none;
   }
-}
-
-/* Progressive fallback for browsers without the scripting media feature. */
-.enhanced .loading {
-  display: flex;
-}
-
-.enhanced .publicFeed {
-  display: none;
 }

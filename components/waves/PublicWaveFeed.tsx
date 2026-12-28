@@ -1,9 +1,23 @@
-import type { PublicWaveFeedResult } from "@/app/waves/public-wave-feed.server";
+import type {
+  PublicWaveFeedItem,
+  PublicWaveFeedResult,
+} from "@/app/waves/public-wave-feed.server";
+
+export interface PublicWaveFeedView {
+  readonly waveId: string;
+  readonly waveName: string;
+  readonly items: readonly (Pick<
+    PublicWaveFeedItem,
+    "id" | "authorLabel" | "title" | "excerpt" | "href"
+  > & { readonly serialNo?: number })[];
+}
 
 export default function PublicWaveFeed({
   feed,
 }: {
-  readonly feed: Extract<PublicWaveFeedResult, { ok: true }>;
+  readonly feed:
+    | PublicWaveFeedView
+    | Extract<PublicWaveFeedResult, { ok: true }>;
 }) {
   if (feed.items.length === 0) return null;
   const headingId = `public-wave-feed-${feed.waveId}`;

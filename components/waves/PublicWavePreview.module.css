@@ -1,0 +1,65 @@
+/* The preview fills its parent and scrolls inside itself, so the chat that
+   loads underneath never has to lay its text out again. */
+.preview {
+  contain: strict;
+}
+
+.loading {
+  display: none;
+  height: 100%;
+}
+
+.publicFeed {
+  height: 100%;
+}
+
+/* Choose before JavaScript executes, so the server text never flashes in a
+   fast interactive browser. With scripting disabled, the semantic feed stays
+   readable. No user-agent detection or alternate crawler response is needed. */
+@media (scripting: enabled) {
+  .loading {
+    display: flex;
+  }
+
+  .publicFeed {
+    display: none;
+  }
+
+  /* Loader first. If the live chat is still not ready after the delay, show
+     the text. Hidden visibility also keeps each one from screen readers while
+     the other is up. */
+  .showWhenSlow .loading {
+    position: absolute;
+    inset: 0;
+    animation: hidePreviewLoader 0s linear
+      var(--public-wave-preview-delay, 500ms) forwards;
+  }
+
+  .showWhenSlow .publicFeed {
+    display: block;
+    visibility: hidden;
+    animation: showPreviewText 0s linear var(--public-wave-preview-delay, 500ms)
+      forwards;
+  }
+}
+
+@keyframes hidePreviewLoader {
+  to {
+    visibility: hidden;
+  }
+}
+
+@keyframes showPreviewText {
+  to {
+    visibility: visible;
+  }
+}
+
+/* Progressive fallback for browsers without the scripting media feature. */
+.enhanced .loading {
+  display: flex;
+}
+
+.enhanced .publicFeed {
+  display: none;
+}
