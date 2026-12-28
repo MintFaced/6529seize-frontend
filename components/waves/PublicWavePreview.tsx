@@ -38,6 +38,7 @@ export default function PublicWavePreview({
     <div
       className={clsx(
         "tw-absolute tw-inset-0 tw-z-10 tw-overflow-y-auto tw-bg-iron-950",
+        styles["preview"],
         showWhenSlow && styles["showWhenSlow"],
         hydrated && !showWhenSlow && styles["enhanced"]
       )}

@@ -1,4 +1,7 @@
-import type { PublicWaveFeedItem } from "@/app/waves/public-wave-feed.server";
+import type {
+  PublicWaveFeedItem,
+  PublicWaveFeedResult,
+} from "@/app/waves/public-wave-feed.server";
 
 export interface PublicWaveFeedView {
   readonly waveId: string;
@@ -12,7 +15,9 @@ export interface PublicWaveFeedView {
 export default function PublicWaveFeed({
   feed,
 }: {
-  readonly feed: PublicWaveFeedView;
+  readonly feed:
+    | PublicWaveFeedView
+    | Extract<PublicWaveFeedResult, { ok: true }>;
 }) {
   if (feed.items.length === 0) return null;
   const headingId = `public-wave-feed-${feed.waveId}`;

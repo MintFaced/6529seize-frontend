@@ -1,6 +1,6 @@
 import type { PublicWaveFeedView } from "./PublicWaveFeed";
 
-export const PUBLIC_WAVE_PREVIEW_DELAY_MS = 500;
+const PUBLIC_WAVE_PREVIEW_DELAY_MS = 500;
 
 interface OpenPreview {
   readonly feed: PublicWaveFeedView;
@@ -12,8 +12,10 @@ interface OpenPreview {
 // until its live chat is ready.
 let openPreview: OpenPreview | null = null;
 
-const readText = (element: Element | null | undefined): string | null =>
-  element?.textContent?.trim() || null;
+const readText = (element: Element | null): string | null => {
+  const text = element?.textContent.trim();
+  return text === undefined || text === "" ? null : text;
+};
 
 /** Reads back what PublicWaveFeed rendered, newest message first. */
 function readRenderedFeed(
@@ -42,7 +44,11 @@ function readRenderedFeed(
 
 /** How long the preview's reveal animation has run, in milliseconds. */
 function readElapsed(section: Element): number {
-  const animation = section.parentElement?.getAnimations?.()[0];
+  const wrapper = section.parentElement;
+  const animation =
+    wrapper && "getAnimations" in wrapper
+      ? wrapper.getAnimations()[0]
+      : undefined;
   return typeof animation?.currentTime === "number"
     ? animation.currentTime
     : PUBLIC_WAVE_PREVIEW_DELAY_MS;

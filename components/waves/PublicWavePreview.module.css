@@ -1,3 +1,9 @@
+/* The preview fills its parent and scrolls inside itself, so the chat that
+   loads underneath never has to lay its text out again. */
+.preview {
+  contain: strict;
+}
+
 .loading {
   display: none;
   height: 100%;

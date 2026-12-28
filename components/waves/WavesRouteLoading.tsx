@@ -39,7 +39,7 @@ function WavesRouteLoadingContent({
   );
   if (searchParams.get("drop")?.trim()) return <SingleWaveDropLoading />;
   const wavePreview =
-    openPreview && openPreview.waveId === waveId ? (
+    openPreview?.waveId === waveId ? (
       <PublicWavePreview
         showWhenSlow
         waveId={openPreview.waveId}
