@@ -7,13 +7,8 @@ import "@/i18n/namespaces/wave-sidebar";
 import IconButton from "@/components/utils/button/IconButton";
 
 import React, { useRef } from "react";
-import WebBrainLeftSidebarWaves from "./WebBrainLeftSidebarWaves";
+import NextPlacesMenu from "@/components/next-action/NextPlacesMenu";
 import WebDirectMessagesList from "./WebDirectMessagesList";
-import MemesWaveFooter from "../waves/MemesWaveFooter";
-import {
-  LazyMemesQuickVoteRuntime,
-  useMemesQuickVoteRuntimeLauncher,
-} from "../waves/memes-quick-vote/MemesQuickVoteRuntimeLoader";
 import { usePathname } from "next/navigation";
 import { useSidebarState } from "../../../../hooks/useSidebarState";
 import { ChevronDoubleRightIcon } from "@heroicons/react/24/outline";
@@ -30,36 +25,10 @@ import { ChevronDoubleRightIcon } from "@heroicons/react/24/outline";
  */
 interface WebLeftSidebarProps {
   readonly isCollapsed?: boolean | undefined;
-  readonly showProfileFeedShortcut?: boolean | undefined;
 }
-
-const WebLeftSidebarQuickVoteOwner: React.FC<{
-  readonly isCollapsed: boolean;
-}> = ({ isCollapsed }) => {
-  const quickVote = useMemesQuickVoteRuntimeLauncher();
-
-  return (
-    <>
-      <div className="tw-flex-shrink-0 tw-bg-black">
-        <MemesWaveFooter
-          collapsed={isCollapsed}
-          onOpenQuickVote={quickVote.openQuickVote}
-          onPrefetchQuickVote={quickVote.prefetchQuickVote}
-        />
-      </div>
-      {quickVote.shouldMountRuntime && quickVote.runtimeIntent && (
-        <LazyMemesQuickVoteRuntime
-          intent={quickVote.runtimeIntent}
-          onIdle={quickVote.resetQuickVoteRuntime}
-        />
-      )}
-    </>
-  );
-};
 
 const WebLeftSidebar: React.FC<WebLeftSidebarProps> = ({
   isCollapsed = false,
-  showProfileFeedShortcut = true,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -117,12 +86,10 @@ const WebLeftSidebar: React.FC<WebLeftSidebarProps> = ({
               </IconButton>
             </div>
           )}
-          {!isMessagesView && (
-            <WebBrainLeftSidebarWaves
-              scrollContainerRef={scrollContainerRef}
-              isCollapsed={isCollapsed}
-              showProfileFeedShortcut={showProfileFeedShortcut}
-            />
+          {!isMessagesView && !isCollapsed && (
+            <div className="tw-p-4">
+              <NextPlacesMenu />
+            </div>
           )}
           {isMessagesView && (
             <WebDirectMessagesList
@@ -131,9 +98,6 @@ const WebLeftSidebar: React.FC<WebLeftSidebarProps> = ({
             />
           )}
         </div>
-        {!isMessagesView && (
-          <WebLeftSidebarQuickVoteOwner isCollapsed={isCollapsed} />
-        )}
       </div>
     </div>
   );

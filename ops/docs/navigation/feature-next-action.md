@@ -8,8 +8,11 @@ find the wave first.
 
 ## Location in the Site
 
-- Route: `/next`. It is personal, so you must be connected and have a profile,
-  and search engines don't list it.
+- On the web, `Waves` in the side rail opens it at `/waves` for anyone signed in.
+  Signed-out visitors keep the public page there.
+- `/next` opens the same page everywhere, including the native app, where
+  `/waves` is still the list of waves.
+- It is personal, so you must be connected and have a profile.
 
 ## What Comes First
 
@@ -50,7 +53,8 @@ device until that person posts.
 
 ## The Menu of Places
 
-The menu order never changes, so people can learn it:
+On the web this menu takes the place of the list of waves, beside every wave.
+The order never changes, so people can learn it:
 
 | Menu                           | Opens                                      |
 | ------------------------------ | ------------------------------------------ |

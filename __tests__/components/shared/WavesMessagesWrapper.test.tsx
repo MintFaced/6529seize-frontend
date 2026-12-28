@@ -18,6 +18,11 @@ const mockRouterReplace = jest.fn();
 const mockUseQuery = jest.fn();
 const mockRequestMainWavesList = jest.fn();
 
+let mockShowsNext = false;
+jest.mock("@/components/next-action/useShowsNext", () => ({
+  useShowsNext: () => mockShowsNext,
+}));
+
 jest.mock("react-use", () => ({
   createBreakpoint: () => () => mockBreakpoint,
 }));
@@ -121,17 +126,10 @@ jest.mock("@/contexts/wave/WaveChatScrollContext", () => ({
 
 jest.mock("@/components/brain/left-sidebar/web/WebLeftSidebar", () => ({
   __esModule: true,
-  default: ({
-    isCollapsed,
-    showProfileFeedShortcut,
-  }: {
-    readonly isCollapsed: boolean;
-    readonly showProfileFeedShortcut?: boolean;
-  }) => (
+  default: ({ isCollapsed }: { readonly isCollapsed: boolean }) => (
     <div
       data-testid="left-sidebar"
       data-collapsed={isCollapsed ? "true" : "false"}
-      data-profile-feed-shortcut={showProfileFeedShortcut ? "true" : "false"}
     />
   ),
 }));
@@ -211,10 +209,7 @@ describe("WavesMessagesWrapper", () => {
     renderWrapper();
 
     expect(screen.queryByTestId("main-content")).not.toBeInTheDocument();
-    expect(screen.getByTestId("left-sidebar")).toHaveAttribute(
-      "data-profile-feed-shortcut",
-      "true"
-    );
+    expect(screen.getByTestId("left-sidebar")).toBeInTheDocument();
     expect(mockChildMounted).not.toHaveBeenCalled();
   });
 
@@ -282,15 +277,16 @@ describe("WavesMessagesWrapper", () => {
     expect(mockChildMounted).toHaveBeenCalledTimes(1);
   });
 
-  it("keeps the profile feed shortcut scoped to the Waves section", () => {
-    mockBreakpoint = "S";
+  it.each(["S", "LG"])("gives Next the whole pane (%s)", (size) => {
+    mockBreakpoint = size;
+    mockWaveId = null;
+    mockShowsNext = true;
 
-    renderWrapper({ defaultPath: "/messages" });
+    renderWrapper();
 
-    expect(screen.getByTestId("left-sidebar")).toHaveAttribute(
-      "data-profile-feed-shortcut",
-      "false"
-    );
+    expect(screen.getByTestId("main-content")).toBeInTheDocument();
+    expect(screen.queryByTestId("left-sidebar")).not.toBeInTheDocument();
+    mockShowsNext = false;
   });
 
   it("renders selected wave main content on small screens", () => {

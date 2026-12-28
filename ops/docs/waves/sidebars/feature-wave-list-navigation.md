@@ -4,6 +4,10 @@
 
 Wave and DM rows in the left list control which thread is open.
 
+On the web, a [menu of places](../../navigation/feature-next-action.md) has taken
+the place of the wave list. The wave rows below are what the native app shows. DM
+rows are the same everywhere.
+
 - Click the body of an inactive row to open that thread.
 - On iPhone and phone web, opening a Wave or direct message from its list slides
   the complete conversation, including its header, in from the right at full size.

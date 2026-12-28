@@ -3,6 +3,7 @@
 import "@/i18n/namespaces/next-action";
 import { useMemesWaveFooterStats } from "@/hooks/useMemesWaveFooterStats";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+import useDeviceInfo from "@/hooks/useDeviceInfo";
 import { formatInteger } from "@/i18n/format";
 import { t } from "@/i18n/messages";
 import clsx from "clsx";
@@ -10,6 +11,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
   NEXT_ROUTE,
+  WAVES_ROUTE,
   useNextPlaces,
   type NextPlace,
   type NextPlaceId,
@@ -47,7 +49,10 @@ export default function NextPlacesMenu({
   const locale = useBrowserLocale();
   const places = useNextPlaces();
   const activePlace = useActivePlace(places);
-  const isNext = usePathname() === NEXT_ROUTE;
+  const { isApp } = useDeviceInfo();
+  const pathname = usePathname();
+  const isNext =
+    pathname === NEXT_ROUTE || (pathname === WAVES_ROUTE && !isApp);
   const { isReady, uncastPower, votingLabel } = useMemesWaveFooterStats();
 
   return (
@@ -56,7 +61,7 @@ export default function NextPlacesMenu({
       className="tw-flex tw-flex-col tw-gap-1"
     >
       <Link
-        href={NEXT_ROUTE}
+        href={isApp ? NEXT_ROUTE : WAVES_ROUTE}
         aria-current={isNext ? "page" : undefined}
         className={getItemClasses(isNext)}
       >

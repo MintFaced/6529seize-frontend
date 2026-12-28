@@ -39,7 +39,8 @@ On web layouts, route switching is sidebar-first.
 - `NFTs` and `About` are expandable groups; `Museum`, `Waves`, `DMs`, the
   `Join 6529` / `Validator` slot and `6529 AI` are direct rows.
 - The `Museum` row opens `/museum/network` in one click.
-- The `Waves` sidebar row opens `/waves` in one click. `Discover Waves`
+- The `Waves` sidebar row opens `/waves` in one click. Signed in, that is
+  [Next](feature-next-action.md). `Discover Waves`
   remains a secondary Waves experience link and searchable destination.
 - When the connected wallet can access Drop Forge, the sidebar adds a
   standalone `Drop Forge` row after `About`.

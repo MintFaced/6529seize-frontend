@@ -3,6 +3,8 @@
 import React from "react";
 import { useAuthenticatedContent } from "@/hooks/useAuthenticatedContent";
 import WavesRouteLoading from "./WavesRouteLoading";
+import NextView from "@/components/next-action/NextView";
+import { useShowsNext } from "@/components/next-action/useShowsNext";
 import CommunityCurations from "@/components/community-curations/CommunityCurations";
 import { DiscoverWavesLink } from "@/components/waves/discovery/DiscoverWavesLink";
 import WavesMoveNotice from "@/components/waves-move/WavesMoveNotice";
@@ -20,6 +22,7 @@ const WavesView: React.FC = () => {
   const { contentState } = useAuthenticatedContent();
   const { isApp } = useDeviceInfo();
   const locale = useBrowserLocale();
+  const showsNext = useShowsNext();
 
   const serialisedWaveId = myStream?.activeWave.id ?? null;
 
@@ -37,6 +40,12 @@ const WavesView: React.FC = () => {
         key={`wave-${serialisedWaveId}`}
         waveId={serialisedWaveId}
       />
+    );
+  } else if (showsNext) {
+    content = (
+      <div className="tw-h-full tw-overflow-y-auto">
+        <NextView />
+      </div>
     );
   } else if (showPlaceholder) {
     content = (

@@ -7,6 +7,8 @@ import type { MessageKey } from "@/i18n/messages";
 import { useMemo } from "react";
 
 export const NEXT_ROUTE = "/next";
+/** Next on the web, where this menu replaced the list of waves. */
+export const WAVES_ROUTE = "/waves";
 export const EXPLORE_ROUTE = "/discover";
 
 /** Waves the API's settings don't name. */
