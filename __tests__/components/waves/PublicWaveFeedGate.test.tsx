@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
-import styles from "@/components/waves/PublicWaveFeedGate.module.css";
+import styles from "@/components/waves/PublicWavePreview.module.css";
 import PublicWaveFeedGate from "@/components/waves/PublicWaveFeedGate";
 import WaveChatLoading from "@/components/waves/WaveChatLoading";
 import { MyStreamWaveTab } from "@/types/waves.types";
@@ -106,6 +106,31 @@ describe("PublicWaveFeedGate", () => {
     expect(html).not.toContain(styles["enhanced"]);
     expect(html).toContain("/waves/wave-1?drop=post");
   });
+
+  it.each([
+    [true, 1],
+    [false, 0],
+  ])(
+    "leaves the switch to text to CSS when showWhenSlow is %s",
+    (showWhenSlow, expected) => {
+      const { container } = render(
+        <PublicWaveFeedGate
+          fallback={<div>Server public feed</div>}
+          showWhenSlow={showWhenSlow}
+          waveId="wave-1"
+        >
+          <InteractiveFeed />
+        </PublicWaveFeedGate>
+      );
+
+      expect(
+        container.getElementsByClassName(styles["showWhenSlow"]!)
+      ).toHaveLength(expected);
+      expect(
+        container.getElementsByClassName(styles["enhanced"]!)
+      ).toHaveLength(1 - expected);
+    }
+  );
 
   it("does not show content for a different active wave after hydration", () => {
     mockActiveWaveId = "wave-2";

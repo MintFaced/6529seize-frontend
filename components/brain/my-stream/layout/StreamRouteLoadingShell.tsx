@@ -1,10 +1,12 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import WaveChatLoading from "@/components/waves/WaveChatLoading";
 
 interface StreamRouteLoadingShellProps {
   readonly ariaLabel: string;
   readonly variant: "wave" | "waves" | "messages";
   readonly showSidebar?: boolean;
+  /** Replaces the wave loader. It must fill its positioned parent. */
+  readonly wavePreview?: ReactNode;
 }
 
 const sidebarRows = [68, 54, 74, 62, 48, 70] as const;
@@ -35,6 +37,7 @@ export default function StreamRouteLoadingShell({
   ariaLabel,
   variant,
   showSidebar = true,
+  wavePreview,
 }: StreamRouteLoadingShellProps) {
   const primaryWidth = variant === "messages" ? "56%" : "68%";
   const secondaryWidth = variant === "messages" ? "42%" : "50%";
@@ -98,9 +101,9 @@ export default function StreamRouteLoadingShell({
           </aside>
         )}
 
-        <div className="tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-bg-iron-950">
+        <div className="tw-relative tw-flex tw-min-w-0 tw-flex-1 tw-flex-col tw-bg-iron-950">
           {variant === "wave" ? (
-            <WaveChatLoading status={ariaLabel} />
+            (wavePreview ?? <WaveChatLoading status={ariaLabel} />)
           ) : (
             <>
               <div className="tw-flex tw-items-center tw-gap-3 tw-border-b tw-border-iron-900 tw-px-4 tw-py-3">

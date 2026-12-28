@@ -37,8 +37,10 @@ and **Try again** retries the request; decision views keep their own recovery
 controls.
 
 On an initial Chat visit, the header, tab area and composer space use one quiet
-loading frame until chat is ready. Temporary text-only posts and large post-card
-shimmers do not appear between those stages in browsers with JavaScript enabled.
+loading frame first. If chat is ready within half a second, nothing else appears
+in between. If it takes longer, the text of the latest public posts replaces the
+loading frame and stays until chat is ready. Large post-card shimmers do not
+appear between those stages. A link to one message keeps the loading frame.
 The waves list stays pending while the account restores, rather than reporting
 an empty collection. Public post text and links remain available in the server
 HTML; browsers with JavaScript disabled retain the readable public preview.

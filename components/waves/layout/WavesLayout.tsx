@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { usePhoneNavigationScreen } from "@/contexts/PhoneNavigationScreenContext";
 import { isCompetitionPathname } from "@/helpers/competition.helpers";
@@ -13,18 +12,14 @@ import {
   markMobileLaunchStep,
   scheduleMobileLaunchFlush,
 } from "../../../utils/monitoring/mobileLaunchTiming";
+import WavesDesktop from "../WavesDesktop";
 import WavesMobile from "../WavesMobile";
-import WavesRouteLoading from "../WavesRouteLoading";
 import useBodyScrollLock from "@/hooks/useBodyScrollLock";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
 import "@/i18n/namespaces/wave-stream-controls";
 import { t } from "@/i18n/messages";
 import clsx from "clsx";
 import styles from "./WavesLayout.module.css";
-
-type WavesBranchProps = {
-  readonly children: ReactNode;
-};
 
 type WavesContentState = ReturnType<
   typeof useAuthenticatedContent
@@ -36,21 +31,6 @@ const WAVES_CONTENT_STATE_LOADING = "loading";
 const WAVES_CONTENT_STATE_MEASURING = "measuring";
 const WAVES_CONTENT_STATE_NEEDS_PROFILE = "needs-profile";
 const WAVES_CONTENT_STATE_NOT_AVAILABLE = "not-available";
-
-function WavesBranchLoadingFallback() {
-  return (
-    <div className="tw-flex tw-min-h-screen tw-flex-1 tw-bg-black">
-      <WavesRouteLoading showSidebar />
-    </div>
-  );
-}
-
-const WavesDesktop = dynamic<WavesBranchProps>(
-  () => import("../WavesDesktop"),
-  {
-    loading: () => <WavesBranchLoadingFallback />,
-  }
-);
 
 function WavesContentLoadingFallback() {
   const locale = useBrowserLocale();
