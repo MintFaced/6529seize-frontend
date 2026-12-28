@@ -20,6 +20,15 @@ pr5) both $T/measure.mjs mobile 5 $MAIN $DIVE; REPO=$W/before BASE=http://localh
 pr6) dirs ./bin/6529 run perf:budget; both $T/measure.mjs mobile 5 / /museum; both $T/measure.mjs desktop 3 / /museum ;;
 pr7) both $T/back.mjs /the-memes; both $T/back.mjs "/the-memes?sort=age&sort_dir=desc"; export REQ=1; both $T/measure.mjs desktop 3 /the-memes ;;
 pr8) export REQ=1; both $T/measure.mjs mobile 5 $MAIN $DIVE; both $T/measure.mjs desktop 5 $MAIN $DIVE ;;
+pr3w) # Keep both servers' home reads warm, as steady traffic does, so the server can pick the drop in time.
+     (while [ ! -f $W/stop ]; do for p in 3002 3001; do curl -s -o /dev/null http://localhost:$p/; done; sleep 4; done) & sleep 25
+     for p in 3002 3001; do for i in 1 2 3; do echo "port $p has drop: $(curl -s http://localhost:$p/ | grep -c 'data-home-drop')"; sleep 2; done; done
+     for i in 1 2 3 4 5; do for m in mobile desktop; do echo "run $i before"; b $T/measure.mjs $m 1 /; echo "run $i after"; a $T/measure.mjs $m 1 /; done; done
+     for d in before:3002 after:3001; do for m in mobile desktop; do echo "film ${d%:*} $m"; BASE=http://localhost:${d#*:} REPO=$W/before node $T/film.mjs $m / $OUT/home-$m-${d%:*} 1000 1500 2500 4000 7000; done; done
+     for p in 3002 3001; do echo "port $p has drop: $(curl -s http://localhost:$p/ | grep -c 'data-home-drop')"; done; touch $W/stop ;;
+alt) # One run of each side in turn: small differences survive slow drift on the runner.
+     for w in $MAIN $DIVE; do for i in $(seq 10); do echo "run $i before"; b $T/measure.mjs mobile 1 $w; echo "run $i after"; a $T/measure.mjs mobile 1 $w; done; done
+     for w in $MAIN $DIVE; do alt 8 $T/trace.mjs mobile $w; done ;;
 all) both $T/measure.mjs mobile 5 / /museum /the-memes $MAIN $DIVE; both $T/measure.mjs desktop 5 / /museum /the-memes $MAIN $DIVE
      for w in $MAIN $DIVE; do alt 5 $T/trace.mjs mobile $w; done; both $T/back.mjs /the-memes; page_sizes $MAIN; dirs ./bin/6529 run perf:budget
      node $W/lab/tools/console.mjs ;;
@@ -27,3 +36,4 @@ esac
 [ -f $W/lab/run/extra-$JOB_ARGS.sh ] && . $W/lab/run/extra-$JOB_ARGS.sh
 dirs ./bin/6529 run perf:budget
 } 2>&1 | tee $OUT/result.txt
+exit 0
