@@ -1,44 +1,38 @@
 [
  {
-  "name": "all8-measure",
-  "ref": "perf/all-together",
-  "script": "measure-pr",
-  "args": "all"
+  "name": "pr6c-checks",
+  "ref": "perf/i18n-feature-groups",
+  "script": "checks",
+  "args": ""
  },
  {
-  "name": "all7-measure",
-  "ref": "perf/all-but-messages",
-  "script": "measure-pr",
-  "args": "all"
+  "name": "pr6c-test-1",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "1/4"
+ },
+ {
+  "name": "pr6c-test-2",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "2/4"
+ },
+ {
+  "name": "pr6c-test-3",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "3/4"
+ },
+ {
+  "name": "pr6c-test-4",
+  "ref": "perf/i18n-feature-groups",
+  "script": "test",
+  "args": "4/4"
  },
  {
   "name": "all7-checks",
   "ref": "perf/all-but-messages",
   "script": "checks",
   "args": ""
- },
- {
-  "name": "all7-test-1",
-  "ref": "perf/all-but-messages",
-  "script": "test",
-  "args": "1/4"
- },
- {
-  "name": "all7-test-2",
-  "ref": "perf/all-but-messages",
-  "script": "test",
-  "args": "2/4"
- },
- {
-  "name": "all7-test-3",
-  "ref": "perf/all-but-messages",
-  "script": "test",
-  "args": "3/4"
- },
- {
-  "name": "all7-test-4",
-  "ref": "perf/all-but-messages",
-  "script": "test",
-  "args": "4/4"
  }
 ]
