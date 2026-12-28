@@ -30,6 +30,8 @@ const PROPOSAL_CARD_ROW_ESTIMATE_PX = 360;
 
 interface WaveLeaderboardDropsProps {
   readonly additionalActionOnly?: boolean | undefined;
+  /** Main Stage lists works with a promised action apart from the art. */
+  readonly hidesAdditionalActions?: boolean | undefined;
   readonly wave: ApiWave;
   readonly sort: WaveDropsLeaderboardSort;
   readonly isVotingClosed?: boolean | undefined;
@@ -46,6 +48,7 @@ const getDropId = (drop: ExtendedDrop): string => drop.id;
 
 export const WaveLeaderboardDrops: React.FC<WaveLeaderboardDropsProps> = ({
   additionalActionOnly = false,
+  hidesAdditionalActions = false,
   wave,
   sort,
   isVotingClosed = false,
@@ -59,7 +62,7 @@ export const WaveLeaderboardDrops: React.FC<WaveLeaderboardDropsProps> = ({
 }) => {
   const locale = useBrowserLocale();
   const {
-    drops,
+    drops: loadedDrops,
     pageMetadata,
     queryWindowKey,
     fetchNextPage,
@@ -82,6 +85,15 @@ export const WaveLeaderboardDrops: React.FC<WaveLeaderboardDropsProps> = ({
     maxPrice,
     priceCurrency,
   });
+  const drops = useMemo(
+    () =>
+      hidesAdditionalActions
+        ? loadedDrops.filter(
+            (drop) => drop.is_additional_action_promised !== true
+          )
+        : loadedDrops,
+    [hidesAdditionalActions, loadedDrops]
+  );
   const visibleDropIds = useMemo(
     () => new Set(drops.map((drop) => drop.id)),
     [drops]

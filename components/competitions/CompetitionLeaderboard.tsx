@@ -37,6 +37,7 @@ import {
   type LeaderboardViewMode,
 } from "@/components/waves/leaderboard/types";
 import useLocalPreference from "@/hooks/useLocalPreference";
+import { useMainStageView } from "@/hooks/useMainStageView";
 import { getWaveLeaderboardSortItems } from "@/components/waves/leaderboard/header/WaveleaderboardSort";
 import { WaveDropsLeaderboardSort } from "@/hooks/useWaveDropsLeaderboard";
 import { CompetitionState } from "./CompetitionState";
@@ -68,6 +69,7 @@ function CompetitionLeaderboardEntry({
   isVotingClosed,
   contextCard,
   updatedAt,
+  showActionPlan,
 }: {
   readonly entry: ApiCompetitionLeaderboardEntry;
   readonly contextCard: ApiCompetitionEntryContext | undefined;
@@ -76,6 +78,7 @@ function CompetitionLeaderboardEntry({
   readonly sort: WaveDropsLeaderboardSort;
   readonly position: number;
   readonly isVotingClosed: boolean;
+  readonly showActionPlan: boolean;
 }) {
   const { wave, competition } = useCompetition();
   const references = useMemo(
@@ -146,6 +149,7 @@ function CompetitionLeaderboardEntry({
       <WaveLeaderboardGalleryItem
         {...props}
         artFocused={viewMode === "grid_content_only"}
+        showActionPlan={showActionPlan}
         activeSort={sort}
         wave={presentation}
       />
@@ -189,12 +193,10 @@ export default function CompetitionLeaderboard({
   const isMainStage = competition.capabilities.includes(
     ApiCompetitionCapability.MainStage
   );
-  const filterScope = `${wave.id}:${competition.id}`;
-  const [additionalActionScope, setAdditionalActionScope] = useState<
-    string | null
-  >(null);
-  const additionalActionOnly =
-    isMainStage && additionalActionScope === filterScope;
+  const {
+    contributionsOnly: additionalActionOnly,
+    setContributionsOnly: setAdditionalActionOnly,
+  } = useMainStageView(isMainStage);
   const [viewMode, setViewMode] = useLocalPreference<LeaderboardViewMode>(
     `competitionViewMode_${wave.id}_${competition.id}`,
     isMainStage ? "grid" : "list",
@@ -228,10 +230,28 @@ export default function CompetitionLeaderboard({
       ? { price_currency: "ETH" }
       : {}),
   });
+  const contextCards = query.data?.pages.flatMap((page) => page.cards ?? []);
+  // Works with a promised action have their own place. The API can list only
+  // those, not everything else: a false filter also drops older works that
+  // never answered the question.
+  const promisedDropIds = new Set(
+    contextCards
+      ?.filter(
+        (card) =>
+          card.drop?.submission_context?.is_additional_action_promised === true
+      )
+      .map((card) => card.entry.drop_id)
+  );
   const entries =
     query.data?.pages
       .flatMap((page) => page.data)
-      .map((entry, index) => ({ ...entry, position: index + 1 })) ?? [];
+      .map((entry, index) => ({ ...entry, position: index + 1 }))
+      .filter(
+        (entry) =>
+          !isMainStage ||
+          additionalActionOnly ||
+          !promisedDropIds.has(entry.drop_id)
+      ) ?? [];
   const presentation = useMemo(
     () => competitionPresentationWave(wave, competition),
     [wave, competition]
@@ -344,9 +364,10 @@ export default function CompetitionLeaderboard({
           renderItem={(entry) => (
             <CompetitionLeaderboardEntry
               entry={entry}
-              contextCard={query.data?.pages
-                .flatMap((page) => page.cards ?? [])
-                .find((item) => item.entry.id === entry.entry_id)}
+              contextCard={contextCards?.find(
+                (item) => item.entry.id === entry.entry_id
+              )}
+              showActionPlan={additionalActionOnly}
               updatedAt={query.dataUpdatedAt}
               viewMode={viewMode}
               sort={sort}
@@ -385,10 +406,7 @@ export default function CompetitionLeaderboard({
       <WaveLeaderboardHeader
         additionalActionOnly={additionalActionOnly}
         onAdditionalActionChange={
-          isMainStage
-            ? (checked) =>
-                setAdditionalActionScope(checked ? filterScope : null)
-            : undefined
+          isMainStage ? setAdditionalActionOnly : undefined
         }
         wave={presentation}
         viewMode={viewMode}
