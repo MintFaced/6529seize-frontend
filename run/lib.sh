@@ -7,7 +7,7 @@ build_before() {
   if [ -f "$W/before-next.tar.zst" ]; then (cd "$W/before" && git apply "$W/lab/measure-build.patch" && ./bin/6529 run build:env-schema >/dev/null && ./bin/6529 exec node scripts/prepare-pdfjs-assets.cjs; tar -I zstd -xf "$W/before-next.tar.zst"); else build before && (cd "$W/before" && tar --exclude=.next/cache -I 'zstd -T0 -3' -cf "$W/before-next.tar.zst" .next); fi
 }
 serve() { # dir port
-  (cd "$W/$1" && PORT=$2 setsid ./bin/6529 run start > "$OUT/server-$1.log" 2>&1 & echo $! > "$W/$1.pid")
+  (cd "$W/$1" && setsid ./bin/6529 exec next start -p $2 > "$OUT/server-$1.log" 2>&1 & echo $! > "$W/$1.pid")
   for i in $(seq 60); do curl -sf -o /dev/null "http://localhost:$2/api/version" && return 0; sleep 1; done
   echo "server $1 did not start"; tail -30 "$OUT/server-$1.log"; return 1
 }
