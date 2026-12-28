@@ -8,10 +8,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 let mockSearchParams = new URLSearchParams();
-const mockRouter = { push: jest.fn() };
+let pushState: jest.SpyInstance;
+let replaceState: jest.SpyInstance;
 
 jest.mock("next/navigation", () => ({
-  useRouter: () => mockRouter,
   useSearchParams: () => mockSearchParams,
 }));
 jest.mock("@/components/auth/Auth", () => ({
@@ -120,16 +120,19 @@ async function scrollToNextPage() {
 beforeEach(() => {
   jest.useFakeTimers();
   jest.mocked(fetchUrl).mockReset();
-  mockRouter.push.mockClear();
+  pushState = jest.spyOn(window.history, "pushState");
+  replaceState = jest.spyOn(window.history, "replaceState");
   mockSearchParams = new URLSearchParams("sort=tdh&sort_dir=asc&year=0");
   jest.mocked(commonApiFetch).mockResolvedValue(seasons);
 });
 
 afterEach(() => {
+  pushState.mockRestore();
+  replaceState.mockRestore();
   jest.useRealTimers();
 });
 
-it("retains explicit en-US on mount and when reversing the sort", async () => {
+it("leaves the first URL alone and retains explicit en-US when reversing the sort", async () => {
   mockSearchParams = new URLSearchParams("locale=en-US");
   const initial = queueRequest();
   const sorted = queueRequest();
@@ -140,13 +143,15 @@ it("retains explicit en-US on mount and when reversing the sort", async () => {
       </LocalizedRoute>
     );
   });
-  expect(mockRouter.push).toHaveBeenLastCalledWith(
-    "/the-memes?sort=age&sort_dir=asc&locale=en-US"
-  );
+  expect(pushState).not.toHaveBeenCalled();
+  expect(replaceState).not.toHaveBeenCalled();
   await act(async () => initial.resolve({ data: ascending }));
 
   fireEvent.click(screen.getByRole("button", { name: "Sort descending" }));
-  expect(mockRouter.push).toHaveBeenLastCalledWith(
+  expect(pushState).toHaveBeenCalledTimes(1);
+  expect(pushState).toHaveBeenLastCalledWith(
+    null,
+    "",
     "/the-memes?sort=age&sort_dir=desc&locale=en-US"
   );
   await act(async () => sorted.resolve({ data: descending }));
@@ -359,4 +364,75 @@ it("aborts the active request on unmount", async () => {
   view.unmount();
   expect(requestSignal(0)?.aborted).toBe(true);
   await act(async () => request.resolve({ data: ascending }));
+});
+
+describe("URL and history", () => {
+  const open = async (query: string) => {
+    mockSearchParams = new URLSearchParams(query);
+    let view!: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(<TheMemesComponent />);
+    });
+    return async (nextQuery: string) => {
+      mockSearchParams = new URLSearchParams(nextQuery);
+      await act(async () => view.rerender(<TheMemesComponent />));
+    };
+  };
+
+  beforeEach(() => {
+    jest.mocked(fetchUrl).mockResolvedValue({ data: ascending });
+  });
+
+  it.each([
+    "",
+    "locale=en-US",
+    "sort=tdh&sort_dir=desc",
+    "sort=TDH&sort_dir=DESC",
+    "szn=1&sort=age&sort_dir=ASC",
+    "sort=volume_24_hours&sort_dir=desc",
+  ])("adds no history entry when /the-memes?%s opens", async (query) => {
+    await open(query);
+
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).not.toHaveBeenCalled();
+  });
+
+  it("replaces a season that does not exist without a new entry", async () => {
+    await open("sort=age&sort_dir=asc&szn=999");
+
+    expect(pushState).not.toHaveBeenCalled();
+    expect(replaceState).toHaveBeenLastCalledWith(
+      null,
+      "",
+      "/the-memes?sort=age&sort_dir=asc"
+    );
+  });
+
+  it("follows Back and Forward without writing history again", async () => {
+    const navigate = await open("");
+    fireEvent.click(screen.getByRole("button", { name: "Sort descending" }));
+    expect(pushState).toHaveBeenCalledTimes(1);
+
+    await navigate("sort=age&sort_dir=desc");
+    await navigate("");
+    await navigate("sort=age&sort_dir=desc");
+
+    expect(pushState).toHaveBeenCalledTimes(1);
+    expect(replaceState).not.toHaveBeenCalled();
+    expect(jest.mocked(fetchUrl).mock.lastCall?.[0]).toContain(
+      "sort_direction=DESC"
+    );
+  });
+
+  it("adds one entry for each choice", async () => {
+    const navigate = await open("");
+    fireEvent.click(screen.getByRole("button", { name: "Sort descending" }));
+    await navigate("sort=age&sort_dir=desc");
+    fireEvent.click(screen.getByRole("button", { name: "SZN1" }));
+
+    expect(pushState.mock.calls.map(([, , href]) => href)).toEqual([
+      "/the-memes?sort=age&sort_dir=desc",
+      "/the-memes?sort=age&sort_dir=desc&szn=1",
+    ]);
+  });
 });
