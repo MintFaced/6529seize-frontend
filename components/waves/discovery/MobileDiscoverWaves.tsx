@@ -11,6 +11,7 @@ import ContentDisplay from "@/components/waves/drops/ContentDisplay";
 import { getScaledImageUri, ImageScale } from "@/helpers/image.helpers";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
 import { useVisibleInterval } from "@/hooks/usePageVisibility";
+import "@/i18n/namespaces/wave-thread";
 import { t } from "@/i18n/messages";
 import type { SidebarWave } from "@/types/waves.types";
 import {

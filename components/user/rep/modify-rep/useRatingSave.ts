@@ -11,6 +11,7 @@ import { ReactQueryWrapperContext } from "@/components/react-query-wrapper/React
 import type { ApiIdentity } from "@/generated/models/ApiIdentity";
 import { getToastErrorDetails } from "@/helpers/toast.helpers";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
+import "@/i18n/namespaces/profile-rep";
 import { t } from "@/i18n/messages";
 import { commonApiPost } from "@/services/api/common-api";
 import { useContext, useEffect, useRef, useState } from "react";
