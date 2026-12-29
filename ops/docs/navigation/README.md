@@ -43,6 +43,11 @@ and mobile app layouts.
   access when available, a direct `Museum` row below `NFTs`, grouped secondary
   links under `NFTs`, `Waves`, and `About`, and footer account actions.
 
+### Next Action
+
+- [Next](feature-next-action.md): one page with your next reply, vote or post
+  already open, and a menu that names places by what people do there.
+
 ### Shared Shell Controls
 
 - [App Header Context](feature-app-header-context.md): app-header title

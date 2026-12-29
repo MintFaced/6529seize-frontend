@@ -1,0 +1,65 @@
+# Next
+
+## Overview
+
+`/next` opens the thing you are most likely to do now, ready to do. You reply,
+vote or post there, and the page moves on to the next one. You don't have to
+find the wave first.
+
+## Location in the Site
+
+- Route: `/next`. It is personal, so you must be connected and have a profile,
+  and search engines don't list it.
+
+## What Comes First
+
+The order is the same for everyone. What fills it depends on you:
+
+1. Unread replies to you, mentions of you and quotes of your posts, newest
+   first. Direct messages stay in `DMs`.
+2. A Main Stage artwork you haven't voted on, while you have votes to use.
+3. New posts in the three waves you posted in last.
+4. A new founder update in Announcements.
+5. A prompt to post. New accounts start here.
+
+`Why this first?` gives the reason in one line.
+
+## User Journey
+
+1. Read the open item.
+2. Reply, vote, or press `Later` to move it to the end of the list.
+3. The next item opens. Everything still waiting is listed under `Then`, and you
+   can press any of them to open it now.
+
+`Everything`, `Reply`, `Vote` and `Post` limit the page to one kind of action.
+
+## The Menu of Places
+
+The menu order never changes, so people can learn it:
+
+| Menu                           | Opens                                      |
+| ------------------------------ | ------------------------------------------ |
+| Next                           | `/next`                                    |
+| Get to know people             | maybe's dive bar                           |
+| Something doesn't work         | 6529 Tech Feedback                         |
+| Project founder updates        | Announcements                              |
+| Run a validator                | Ministry of Validation                     |
+| Art offered to the Network     | Main Stage leaderboard, art                |
+| Proposed contributions to dGDP | Main Stage leaderboard, additional actions |
+| Explore other projects         | `/discover`, for every other wave          |
+
+## States and Failures
+
+- If replies don't load, the page says so and still offers the rest.
+- If a vote doesn't go through, the artwork stays open with a message.
+- If a message can't be marked as read, the page says so. It can show again the
+  next time you open `/next`.
+- With nothing left in a filter, the page says `Nothing here right now.`
+- `Later` and finished items are kept until you leave the page.
+
+## Limits
+
+- `Skip` on an artwork uses quick vote's skip, so it moves to a later round.
+- The wave ids for maybe's dive bar, Tech Feedback and Ministry of Validation are
+  in `components/next-action/useNextPlaces.ts`. Announcements and Main Stage come
+  from the API's settings.
