@@ -5,7 +5,7 @@
 Use leaderboard header filters to:
 
 - reorder drops with `Sort`
-- show promised extras on The Memes Main Stage with `Additional Action`
+- switch The Memes Main Stage between `Art` and `Proposed contributions`
 - narrow curation-wave results with ETH bounds from `Filters`
 
 `Sort` is saved per wave in local browser storage. Price filters are local-only
@@ -32,13 +32,17 @@ UI state.
 - Below 768px, ordinary wave view-mode tabs and the sort dropdown share one
   row with matching heights. Main Stage retains its own toolbar layout.
 - On wider layouts, `Sort` uses compact pill tabs. Main Stage keeps a compact
-  dropdown beside the `Additional Action` checkbox.
-- Click or tap the `Additional Action` checkbox or its label to show only marked
-  submissions. A checkmark and amber treatment show when it is active. Select it
-  again to restore all submissions. Keyboard users can focus it and press Space.
-- The filter includes marked submissions without a separate plan and applies to
-  the complete results, including later pages. Sorting and grid/list view remain
-  independent. On narrow screens the controls wrap without shortening the label.
+  dropdown after its `Art` and `Proposed contributions` switch.
+- `Art` lists every submission except those whose artist marked `Additional
+Action`. `Proposed contributions` lists only those, with the artist's plan on
+  each grid card. Each work appears in one place. Its rank and votes are the
+  same as before.
+- The place is in the URL. `?show=contributions` opens `Proposed contributions`,
+  so a menu or a post can link to it. No value, or an unknown one, opens `Art`.
+- The API returns the full list of proposed contributions, including later
+  pages. `Art` loads the full leaderboard and leaves the marked works out, so
+  older works that never answered the question stay in it. Sorting and grid/list
+  view work the same in both places. On narrow screens the controls wrap.
 - `Sort` options are:
   - all waves: `Current Vote`, `Hot`, `Newest`
   - waves with `time_lock_ms`: `Projected Vote`, ordered by the weighted score
@@ -46,7 +50,7 @@ UI state.
     checkpoint, so this can differ from raw vote totals.
     Rank badges in this view show each submission's position in the projected
     results, including across loaded pages. With a filter active, positions are
-    within the filtered results. Switching back to `Current Vote` restores the
+    within the filtered results. `Art` keeps full-leaderboard positions. Switching back to `Current Vote` restores the
     current-vote ranks; recorded winner places stay unchanged.
   - curation waves only: `Price`
 - In tab layout, the active sort stays filled and brighter than the inactive
@@ -73,17 +77,17 @@ UI state.
 
 ## Common Scenarios
 
-- On Main Stage, select `Additional Action` to discover artists promising an
-  event, donation, physical item, airdrop, or another deliverable. Open the artwork
-  details to read the artist's optional plan. The promise does not verify approval
-  or fulfillment.
-- Keep the filter on while changing sort order or switching between grid and list.
+- On Main Stage, select `Proposed contributions` to find artists promising an
+  event, donation, physical item, airdrop, or another deliverable. Read the plan
+  on the card, or open the artwork for all of it. The promise does not verify
+  approval or fulfillment.
+- Change the sort order, or switch between grid and list, in either place.
 
 ## Edge Cases
 
 - Some sort/price combinations validly return empty results.
-- If no submissions match `Additional Action`, the empty state says:
-  `No submissions marked Additional Action.`
+- If there are no proposed contributions, the empty state says:
+  `No proposed contributions right now.`
 - URL `min_price` and `max_price` values are not used by leaderboard header UI.
 - If both price bounds are set in reverse order (`min > max`), request bounds
   are normalized before fetch.
@@ -102,8 +106,8 @@ UI state.
 
 - Sort and price changes only affect leaderboard presentation.
 - Sort preference is local per wave and browser, and is not part of the URL.
-- `Additional Action` is available on Main Stage. It resets when the leaderboard
-  remounts or the page refreshes and does not affect other waves.
+- `Art` and `Proposed contributions` are on Main Stage only. A link or a refresh
+  keeps the place.
 - Price filters are not URL-synced and reset with wave-context remounts
   (for example changing to another wave thread).
 - Curation price filtering uses ETH values.

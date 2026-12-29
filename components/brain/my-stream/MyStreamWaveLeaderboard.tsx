@@ -33,6 +33,7 @@ import { AuthContext } from "@/components/auth/Auth";
 import { useLayout } from "./layout/LayoutContext";
 import { WaveDropsLeaderboardSort } from "@/hooks/useWaveDropsLeaderboard";
 import useLocalPreference from "@/hooks/useLocalPreference";
+import { useMainStageView } from "@/hooks/useMainStageView";
 import MemesArtSubmissionModal from "@/components/waves/memes/LazyMemesArtSubmissionModal";
 import { normalizeWaveLeaderboardSort } from "@/components/waves/leaderboard/header/WaveleaderboardSort";
 import { getWaveDropEligibility } from "@/components/waves/leaderboard/dropEligibility";
@@ -202,6 +203,7 @@ const LeaderboardContent: React.FC<LeaderboardContentProps> = ({
     return (
       <WaveLeaderboardDrops
         additionalActionOnly={additionalActionOnly}
+        hidesAdditionalActions={isMemesWave && !additionalActionOnly}
         wave={wave}
         sort={sort}
         isVotingClosed={isVotingClosed}
@@ -283,11 +285,10 @@ const MyStreamWaveLeaderboard: React.FC<MyStreamWaveLeaderboardProps> = ({
   }, []);
 
   const [minPrice, setMinPrice] = useState<number | undefined>(undefined);
-  const [additionalActionWaveId, setAdditionalActionWaveId] = useState<
-    string | null
-  >(null);
-  const additionalActionOnly =
-    isMemesWave && additionalActionWaveId === wave.id;
+  const {
+    contributionsOnly: additionalActionOnly,
+    setContributionsOnly: setAdditionalActionOnly,
+  } = useMainStageView(isMemesWave);
   const [receiptDrop, setReceiptDrop] = useState<ApiDrop | null>(null);
   const [maxPrice, setMaxPrice] = useState<number | undefined>(undefined);
 
@@ -509,9 +510,7 @@ const MyStreamWaveLeaderboard: React.FC<MyStreamWaveLeaderboardProps> = ({
     <WaveLeaderboardHeader
       additionalActionOnly={additionalActionOnly}
       onAdditionalActionChange={
-        isMemesWave
-          ? (checked) => setAdditionalActionWaveId(checked ? wave.id : null)
-          : undefined
+        isMemesWave ? setAdditionalActionOnly : undefined
       }
       wave={wave}
       viewMode={effectiveViewMode}

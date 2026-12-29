@@ -30,6 +30,7 @@ import Link from "next/link";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WaveLeaderboardGridItemMobileActionsMenu } from "../grid/WaveLeaderboardGridItemMobileActionsMenu";
 import { WaveLeaderboardIdentity } from "../identity/WaveLeaderboardIdentity";
+import { LeaderboardActionPlan } from "./LeaderboardActionPlan";
 import WaveLeaderboardGalleryItemVotes from "./WaveLeaderboardGalleryItemVotes";
 import ApprovalStatusBadge from "@/components/waves/approval/ApprovalStatusBadge";
 import { isOfficiallyApprovedDrop } from "@/helpers/waves/approve-wave.helpers";
@@ -44,6 +45,7 @@ interface WaveLeaderboardGalleryItemProps {
   readonly onDropClick: (drop: ExtendedDrop) => void;
   readonly onVoteClick?: ((drop: ExtendedDrop) => void) | undefined;
   readonly artFocused?: boolean | undefined;
+  readonly showActionPlan?: boolean | undefined;
   readonly activeSort?: WaveDropsLeaderboardSort | undefined;
   readonly animationKey?: number | undefined;
   readonly isVotingClosed?: boolean | undefined;
@@ -181,6 +183,7 @@ export const WaveLeaderboardGalleryItem = memo<WaveLeaderboardGalleryItemProps>(
     onDropClick,
     onVoteClick,
     artFocused = true,
+    showActionPlan = false,
     activeSort,
     animationKey = 0,
     isVotingClosed = false,
@@ -434,6 +437,7 @@ export const WaveLeaderboardGalleryItem = memo<WaveLeaderboardGalleryItemProps>(
               disableNavigation={opensWholeCard}
               className="tw-mb-3"
             />
+            {showActionPlan && <LeaderboardActionPlan drop={drop} />}
             <div className="tw-mb-3 tw-flex tw-min-w-0 tw-flex-wrap tw-items-center tw-justify-between tw-gap-y-2 tw-text-xs">
               <div className="tw-min-w-0 tw-flex-1">
                 <WaveLeaderboardGalleryItemVotes

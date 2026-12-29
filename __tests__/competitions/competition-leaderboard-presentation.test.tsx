@@ -7,6 +7,16 @@ const latestLeaderboardParams = () =>
   mockResource.mock.calls.filter((call) => call[1] === "leaderboard").at(-1)[2];
 let mockDropError: { status: number } | null = null;
 let mockPages = [[{ entry_id: "entry", drop_id: "drop" }]];
+let mockCards: unknown[] = [];
+jest.mock("@/hooks/useMainStageView", () => ({
+  useMainStageView: (enabled: boolean) => {
+    const [only, setOnly] = jest.requireActual("react").useState(false);
+    return {
+      contributionsOnly: enabled && only,
+      setContributionsOnly: setOnly,
+    };
+  },
+}));
 const mockDrop: {
   id: string;
   rank: number;
@@ -62,6 +72,7 @@ jest.mock("@/hooks/competitions/useCompetitionQueries", () => ({
       data: {
         pages: mockPages.map((data) => ({
           data: resource === "leaderboard" ? data : [],
+          cards: mockCards,
         })),
       },
       isPending: false,
@@ -201,6 +212,7 @@ jest.mock("@/components/waves/memes/submission/edit/entryEditFeature", () => ({
   isEntryEditEnabled: () => true,
 }));
 beforeEach(() => {
+  mockCards = [];
   mockType = "RANK";
   mockCapabilities = [];
   mockResource.mockClear();
@@ -375,6 +387,31 @@ it.each(["list", "grid", "grid_content_only"])(
     expect(screen.getAllByText("Displayed rank 30")).toHaveLength(3);
   }
 );
+
+it("lists works with a promised action apart from the art and keeps their positions", () => {
+  mockCapabilities = ["MAIN_STAGE"];
+  mockPages = [
+    [
+      { entry_id: "first", drop_id: "first-drop" },
+      { entry_id: "promised", drop_id: "promised-drop" },
+      { entry_id: "third", drop_id: "third-drop" },
+    ],
+  ];
+  mockCards = [
+    {
+      entry: { id: "promised", drop_id: "promised-drop" },
+      drop: { submission_context: { is_additional_action_promised: true } },
+    },
+  ];
+  render(<CompetitionLeaderboard />);
+  fireEvent.click(screen.getByRole("button", { name: "Projected Vote" }));
+  expect(screen.getByText("Displayed rank 1")).toBeVisible();
+  expect(screen.queryByText("Displayed rank 2")).toBeNull();
+  expect(screen.getByText("Displayed rank 3")).toBeVisible();
+  // The contributions list comes from the API, so nothing is hidden there.
+  fireEvent.click(screen.getByRole("checkbox", { name: "Additional Action" }));
+  expect(screen.getByText("Displayed rank 2")).toBeVisible();
+});
 
 it("preserves a recorded winner rank in projected view", () => {
   mockCapabilities = ["MAIN_STAGE"];

@@ -98,10 +98,15 @@ export const WaveLeaderboardGallery: React.FC<WaveLeaderboardGalleryProps> = ({
 
   // Always use art-focused mode in grid view
 
-  // Filter drops to only include those with media
+  // Filter drops to only include those with media. Works with a promised
+  // action are listed apart, in proposed contributions.
   const dropsWithMedia = useMemo(() => {
-    return drops.filter((drop) => (drop.parts[0]?.media.length ?? 0) > 0);
-  }, [drops]);
+    return drops.filter(
+      (drop) =>
+        (drop.parts[0]?.media.length ?? 0) > 0 &&
+        (additionalActionOnly || drop.is_additional_action_promised !== true)
+    );
+  }, [additionalActionOnly, drops]);
 
   const visibleDropIds = useMemo(
     () => new Set(dropsWithMedia.map((drop) => drop.id)),
@@ -200,6 +205,7 @@ export const WaveLeaderboardGallery: React.FC<WaveLeaderboardGalleryProps> = ({
               onVoteClick={openVotingModal}
               activeSort={sort}
               animationKey={animationKey}
+              showActionPlan={additionalActionOnly}
               isVotingClosed={isVotingClosed}
               isVotingControlsLocked={isVotingControlsLocked}
               winningThreshold={winningThreshold}
