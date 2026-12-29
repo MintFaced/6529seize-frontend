@@ -16,12 +16,15 @@ import clsx from "clsx";
 import { useContext, useEffect, useRef, useState } from "react";
 import { filterNextActions } from "./nextAction.helpers";
 import type { NextAction, NextFilter } from "./nextAction.types";
+import NextLookPicker from "./NextLookPicker";
+import styles from "./NextLooks.module.css";
 import NextPlacesMenu from "./NextPlacesMenu";
 import NextPostCard from "./NextPostCard";
 import NextReplyCard, { REPLY_TITLE_KEYS } from "./NextReplyCard";
 import NextVoteCard, { getArtTitle } from "./NextVoteCard";
 import NextWaveCard, { getWaveActionTitle } from "./NextWaveCard";
 import { useNextActions } from "./useNextActions";
+import { useNextLook } from "./useNextLook";
 import { useNextPlaces } from "./useNextPlaces";
 
 const FILTERS: readonly NextFilter[] = ["all", "reply", "vote", "post"];
@@ -85,6 +88,7 @@ export default function NextView() {
   const [filter, setFilter] = useState<NextFilter>("all");
   const art = useNextPlaces().find(({ id }) => id === "art");
   const firstVisit = useFirstVisitStep();
+  const { look } = useNextLook();
   const sheetRef = useRef<HTMLDivElement>(null);
 
   const visible = filterNextActions(next.actions, filter);
@@ -207,10 +211,17 @@ export default function NextView() {
   };
 
   return (
-    <div className="tailwind-scope tw-min-h-full tw-bg-black tw-text-iron-100">
+    <div
+      data-look={look}
+      className={clsx(
+        "tailwind-scope tw-min-h-dvh tw-bg-black tw-text-iron-100",
+        styles["looks"]
+      )}
+    >
       <div className="tw-mx-auto tw-grid tw-max-w-[88rem] tw-gap-8 tw-px-4 tw-py-6 lg:tw-grid-cols-[15rem_minmax(0,1fr)] lg:tw-grid-rows-[auto_1fr] lg:tw-px-8 lg:tw-py-10 xl:tw-grid-cols-[15rem_minmax(0,1fr)_17rem]">
         <aside className="tw-order-last lg:tw-order-none lg:tw-row-span-2">
           <NextPlacesMenu waiting={replyCount} />
+          <NextLookPicker />
         </aside>
         <section className="tw-min-w-0">
           <div
