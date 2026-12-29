@@ -34,6 +34,15 @@ jest.mock("@/contexts/wave/MyStreamContext", () => {
   };
 });
 
+jest.mock("@/components/next-action/NextView", () => ({
+  __esModule: true,
+  default: () => <div data-testid="next" />,
+}));
+let mockShowsNext = false;
+jest.mock("@/components/next-action/useShowsNext", () => ({
+  useShowsNext: () => mockShowsNext,
+}));
+
 jest.mock("@/components/community-curations/CommunityCurations", () => ({
   __esModule: true,
   default: ({ topContent }: { readonly topContent?: React.ReactNode }) => (
@@ -54,6 +63,14 @@ jest.mock("@/components/brain/content/BrainContent", () => ({
     <>{children}</>
   ),
 }));
+
+it("opens Next in place of the profile feed", () => {
+  mockShowsNext = true;
+  render(<WavesView />);
+  expect(screen.getByTestId("next")).toBeInTheDocument();
+  expect(screen.queryByTestId("profile-feed")).not.toBeInTheDocument();
+  mockShowsNext = false;
+});
 
 describe.each([
   { entry: "wave", View: WavesView },

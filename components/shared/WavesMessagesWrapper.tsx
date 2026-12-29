@@ -1,4 +1,5 @@
 "use client";
+import { useShowsNext } from "@/components/next-action/useShowsNext";
 import { closeDropInCurrentUrl } from "@/helpers/waves/close-drop.helpers";
 import { useWaveInformation } from "@/contexts/WaveInformationContext";
 import { useWaveById } from "@/hooks/useWaveById";
@@ -194,6 +195,9 @@ const WavesMessagesWrapper: React.FC<WavesMessagesWrapperProps> = ({
     [effectiveDropId, drop?.id]
   );
 
+  // Next has its own menu of places, so it takes the whole pane.
+  const showsNext = useShowsNext() && isWavesSurface;
+
   // Clear logic for when to show each part
   const hasWave = waveId !== undefined;
   const isProfileFeedView =
@@ -213,11 +217,14 @@ const WavesMessagesWrapper: React.FC<WavesMessagesWrapperProps> = ({
     !isMobile ||
     (defaultPath === "/messages" && !showLeftSidebar) ||
     hasWave ||
+    showsNext ||
     isCreateRoute ||
     isProfileFeedView ||
     isEncryptedRoute;
   const shouldShowLeftSidebar =
-    showLeftSidebar && (!isMobile || (!hasWave && !canShowMainContent));
+    showLeftSidebar &&
+    !showsNext &&
+    (!isMobile || (!hasWave && !canShowMainContent));
   const shouldShowMainContent = canShowMainContent;
   const shouldShowDropOverlay = !!effectiveDropId && shouldShowMainContent;
   const shouldShowRightSidebar = Boolean(
@@ -247,10 +254,7 @@ const WavesMessagesWrapper: React.FC<WavesMessagesWrapperProps> = ({
                 style={contentContainerStyle}
               >
                 {shouldShowLeftSidebar && (
-                  <WebBrainLeftSidebar
-                    isCollapsed={isInlineRightOpen}
-                    showProfileFeedShortcut={defaultPath === "/waves"}
-                  />
+                  <WebBrainLeftSidebar isCollapsed={isInlineRightOpen} />
                 )}
                 {shouldShowMainContent && (
                   <m.div
@@ -271,7 +275,7 @@ const WavesMessagesWrapper: React.FC<WavesMessagesWrapperProps> = ({
                 {shouldShowDropOverlay && (
                   <div
                     data-wave-drop-overlay=""
-                    className="tw-fixed tw-inset-y-0 tw-start-[var(--left-rail,0px)] tw-end-0 tw-z-[1010] lg:tw-absolute lg:tw-inset-0 lg:tw-z-[1010]"
+                    className="tw-fixed tw-inset-y-0 tw-end-0 tw-start-[var(--left-rail,0px)] tw-z-[1010] lg:tw-absolute lg:tw-inset-0 lg:tw-z-[1010]"
                   >
                     {isDropOpen && drop ? (
                       <BrainDesktopDrop
