@@ -46,7 +46,7 @@ function useCatchUpWaves(handle: string | null, skippedWaveIds: string[]) {
     .map((wave) => wave.id)
     .filter((id) => !skippedWaveIds.includes(id))
     .slice(0, RECENT_WAVES);
-  return useQueries({
+  const waves = useQueries({
     queries: waveIds.map((waveId) => ({
       queryKey: getWaveQueryKey(waveId),
       queryFn: () => commonApiFetch<ApiWave>({ endpoint: `waves/${waveId}` }),
@@ -55,6 +55,7 @@ function useCatchUpWaves(handle: string | null, skippedWaveIds: string[]) {
     })),
     combine: (results) => results.flatMap(({ data }) => (data ? [data] : [])),
   });
+  return { waves, hasNeverPosted: recent.data?.waves.length === 0 };
 }
 
 /**
@@ -90,7 +91,7 @@ export function useNextActions() {
     enabled: handle !== null,
     sessionId: QUICK_VOTE_SESSION_ID,
   });
-  const catchUpWaves = useCatchUpWaves(
+  const { waves: catchUpWaves, hasNeverPosted } = useCatchUpWaves(
     handle,
     [updatesWaveId, mainStageWaveId].filter((id) => id !== null)
   );
@@ -135,6 +136,8 @@ export function useNextActions() {
     open: setOpened,
     vote,
     recentWaves: catchUpWaves,
+    /** Nothing posted and nobody waiting: show them around first. */
+    isNewcomer: hasNeverPosted && replies.length === 0,
     isLoading: handle !== null && notifications.isPending,
     hasReplyError: notifications.isError,
   };

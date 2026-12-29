@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { ErrorBoundary } from "react-error-boundary";
 import { finishVersionReloadWhenReady } from "@/components/version-update/versionReload";
+import FirstVisitGuide from "@/components/first-visit/FirstVisitGuide";
 import FooterWrapper from "@/components/footer/FooterWrapper";
 import { MainStageTabTransitionProvider } from "@/components/brain/MainStageTabTransition";
 import { createLazyComponentLoader } from "@/components/utils/lazy-load/createLazyComponentLoader";
@@ -168,6 +169,7 @@ export default function LayoutWrapper({
           >
             {!deferDiscover && children}
             <FooterWrapper />
+            <FirstVisitGuide />
           </ErrorBoundary>
         </LayoutComponent>
       </MainStageTabTransitionProvider>

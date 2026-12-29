@@ -2,6 +2,8 @@
 
 import "@/i18n/namespaces/next-action";
 import { useAuth } from "@/components/auth/Auth";
+import FirstVisitCard from "@/components/first-visit/FirstVisitCard";
+import { useFirstVisitStep } from "@/components/first-visit/useFirstVisit";
 import SpinnerLoader from "@/components/common/SpinnerLoader";
 import { ReactQueryWrapperContext } from "@/components/react-query-wrapper/ReactQueryWrapper";
 import { useBrowserLocale } from "@/hooks/useBrowserLocale";
@@ -82,6 +84,7 @@ export default function NextView() {
   const next = useNextActions();
   const [filter, setFilter] = useState<NextFilter>("all");
   const art = useNextPlaces().find(({ id }) => id === "art");
+  const firstVisit = useFirstVisitStep();
   const sheetRef = useRef<HTMLDivElement>(null);
 
   const visible = filterNextActions(next.actions, filter);
@@ -258,6 +261,12 @@ export default function NextView() {
               tabIndex={-1}
               className="tw-scroll-mt-4 tw-outline-none"
             >
+              {firstVisit !== "done" &&
+                (firstVisit !== "new" || next.isNewcomer) && (
+                  <div className="tw-mb-8">
+                    <FirstVisitCard step={firstVisit} />
+                  </div>
+                )}
               {current ? (
                 renderAction(current)
               ) : (
